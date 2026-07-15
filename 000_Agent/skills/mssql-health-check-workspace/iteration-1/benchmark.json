@@ -1,0 +1,363 @@
+{
+  "metadata": {
+    "skill_name": "mssql-health-check",
+    "skill_path": "D:\\ClaudeFile\\my-agent\\000_Agent\\skills\\mssql-health-check",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-05-25T06:20:18Z",
+    "evals_run": [
+      1,
+      2,
+      3
+    ],
+    "runs_per_configuration": 3
+  },
+  "runs": [
+    {
+      "eval_id": 1,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 7,
+        "failed": 0,
+        "total": 7,
+        "time_seconds": 158.7,
+        "tokens": 22803,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Report contains a severity summary table",
+          "passed": true,
+          "evidence": "Has severity table with high/medium/low levels covering 5 items"
+        },
+        {
+          "text": "Report identifies lock order conflict as deadlock cause",
+          "passed": true,
+          "evidence": "Describes Inventory-Sales-Orders lock order and Session A/B circular wait scenario"
+        },
+        {
+          "text": "Report identifies wide transaction scope",
+          "passed": true,
+          "evidence": "Lists Transaction spanning 3 UPDATEs as high severity item"
+        },
+        {
+          "text": "Report provides CREATE INDEX recommendations",
+          "passed": true,
+          "evidence": "Provides 3 CREATE INDEX statements including Filtered Index on Orders.Status"
+        },
+        {
+          "text": "Report provides actionable rewrite",
+          "passed": true,
+          "evidence": "Provides complete rewritten SP using OUTPUT clause and Table Variable"
+        },
+        {
+          "text": "Report states what info was provided vs missing",
+          "passed": true,
+          "evidence": "Header explicitly lists: SP code provided, DDL/Deadlock Graph/Execution Plan missing"
+        },
+        {
+          "text": "Report distinguishes confirmed vs speculative findings",
+          "passed": true,
+          "evidence": "Uses speculation labels for Index suggestions; notes Deadlock Graph needed to confirm"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "time_seconds": 191.7,
+        "tokens": 23798,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Report identifies CURSOR row-by-row processing as primary performance bottleneck",
+          "passed": true,
+          "evidence": "First high-severity item: CURSOR processing 50k rows, 150k individual operations total"
+        },
+        {
+          "text": "Report identifies per-row BEGIN TRANSACTION / COMMIT as deadlock risk",
+          "passed": true,
+          "evidence": "Second high-severity item covers per-row Transaction creating 50k commits"
+        },
+        {
+          "text": "Report provides complete SET-BASED rewrite replacing CURSOR",
+          "passed": true,
+          "evidence": "Provides SET-BASED rewrite using UPDATE...OUTPUT INTO CostHistory pattern"
+        },
+        {
+          "text": "Report contains a severity summary table",
+          "passed": true,
+          "evidence": "Has severity table with 7 items across high/medium/low levels"
+        },
+        {
+          "text": "Report provides index recommendation for PurchaseOrderDetail",
+          "passed": true,
+          "evidence": "Provides CREATE NONCLUSTERED INDEX with ReceiveDate/Status and INCLUDE clause"
+        },
+        {
+          "text": "Report explains S Lock to X Lock deadlock mechanism",
+          "passed": true,
+          "evidence": "Shows S Lock read then X Lock upgrade deadlock pattern with Session A/B scenario"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "time_seconds": 187.8,
+        "tokens": 23393,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Report identifies CONVERT wrapping date column disables index",
+          "passed": true,
+          "evidence": "Problem 1: SQL Server must scan every row after CONVERT; Index completely bypassed"
+        },
+        {
+          "text": "Report explains why added indexes are not helping",
+          "passed": true,
+          "evidence": "States directly: Index added is not enough; must also remove CONVERT from WHERE clause"
+        },
+        {
+          "text": "Report identifies correlated subquery executing once per customer row",
+          "passed": true,
+          "evidence": "Problem 2 identifies: correlated subquery runs once per Customer in result set"
+        },
+        {
+          "text": "Report provides correct date range syntax without CONVERT",
+          "passed": true,
+          "evidence": "Rewritten SP uses OrderDate >= @StartDate AND OrderDate < DATEADD(DAY, 1, @EndDate)"
+        },
+        {
+          "text": "Report provides complete rewritten stored procedure",
+          "passed": true,
+          "evidence": "Provides complete CREATE PROCEDURE with CTE ReturnSummary and LEFT JOIN"
+        },
+        {
+          "text": "Report contains a severity summary table",
+          "passed": true,
+          "evidence": "Has severity table with high/medium levels at the top of report"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.714,
+        "passed": 5,
+        "failed": 2,
+        "total": 7,
+        "time_seconds": 112.4,
+        "tokens": 18463,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Report contains a severity summary table",
+          "passed": true,
+          "evidence": "Has priority table with P0/P1/P2 levels at end of report"
+        },
+        {
+          "text": "Report identifies lock order conflict as deadlock cause",
+          "passed": true,
+          "evidence": "Shows Session A/B circular wait diagram with T1-T4 timeline"
+        },
+        {
+          "text": "Report identifies wide transaction scope",
+          "passed": true,
+          "evidence": "States lock hold time is too long in performance section"
+        },
+        {
+          "text": "Report provides CREATE INDEX recommendations",
+          "passed": true,
+          "evidence": "Provides 3 CREATE INDEX statements for Orders, Inventory, and Sales"
+        },
+        {
+          "text": "Report provides actionable rewrite",
+          "passed": true,
+          "evidence": "Provides complete rewritten SP using Table Variable with UPDLOCK hints and bug fix"
+        },
+        {
+          "text": "Report states what info was provided vs missing",
+          "passed": false,
+          "evidence": "No section indicating what information was provided vs missing"
+        },
+        {
+          "text": "Report distinguishes confirmed vs speculative findings",
+          "passed": false,
+          "evidence": "All findings stated with equal confidence; no speculation labels used"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "time_seconds": 248.0,
+        "tokens": 26487,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Report identifies CURSOR row-by-row processing as primary performance bottleneck",
+          "passed": true,
+          "evidence": "First item rated extremely high severity; section explains row-by-row as slow-by-slow"
+        },
+        {
+          "text": "Report identifies per-row BEGIN TRANSACTION / COMMIT as deadlock risk",
+          "passed": true,
+          "evidence": "Section on Micro-Transaction anti-pattern explains 50k log flushes; mentions WRITELOG wait type"
+        },
+        {
+          "text": "Report provides complete SET-BASED rewrite replacing CURSOR",
+          "passed": true,
+          "evidence": "Plan A provides complete SET-BASED rewrite; Plan B provides batch processing alternative"
+        },
+        {
+          "text": "Report contains a severity summary table",
+          "passed": true,
+          "evidence": "Has problem summary table with #/problem/category/severity columns at the top"
+        },
+        {
+          "text": "Report provides index recommendation for PurchaseOrderDetail",
+          "passed": true,
+          "evidence": "Provides CREATE INDEX with Status/ReceiveDate and INCLUDE clause"
+        },
+        {
+          "text": "Report explains S Lock to X Lock deadlock mechanism",
+          "passed": true,
+          "evidence": "Section shows T1/T2 deadlock scenario with S Lock to X Lock upgrade pattern"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.833,
+        "passed": 5,
+        "failed": 1,
+        "total": 6,
+        "time_seconds": 120.5,
+        "tokens": 17959,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Report identifies CONVERT wrapping date column disables index",
+          "passed": true,
+          "evidence": "Problem 1 explains: SQL Server cannot use Index range scan; must scan all 500k rows"
+        },
+        {
+          "text": "Report explains why added indexes are not helping",
+          "passed": true,
+          "evidence": "States: This is the root cause of why added indexes did not help"
+        },
+        {
+          "text": "Report identifies correlated subquery executing once per customer row",
+          "passed": true,
+          "evidence": "Problem 2 identifies per-customer execution; estimates N customers x full table scan"
+        },
+        {
+          "text": "Report provides correct date range syntax without CONVERT",
+          "passed": true,
+          "evidence": "Rewritten SP uses direct date comparison with DATEADD for boundary handling"
+        },
+        {
+          "text": "Report provides complete rewritten stored procedure",
+          "passed": true,
+          "evidence": "Provides complete rewritten SP with CTE + LEFT JOIN"
+        },
+        {
+          "text": "Report contains a severity summary table",
+          "passed": false,
+          "evidence": "Has prose problem list and comparison table but no formal high/medium/low severity table at start"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 179.4,
+        "stddev": 18.0325,
+        "min": 158.7,
+        "max": 191.7
+      },
+      "tokens": {
+        "mean": 23331.3333,
+        "stddev": 500.3582,
+        "min": 22803,
+        "max": 23798
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.849,
+        "stddev": 0.1437,
+        "min": 0.714,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 160.3,
+        "stddev": 76.0583,
+        "min": 112.4,
+        "max": 248.0
+      },
+      "tokens": {
+        "mean": 20969.6667,
+        "stddev": 4784.7915,
+        "min": 17959,
+        "max": 26487
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.15",
+      "time_seconds": "+19.1",
+      "tokens": "+2362"
+    }
+  },
+  "notes": []
+}

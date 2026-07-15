@@ -1,0 +1,14 @@
+{
+  "eval_id": 1,
+  "eval_name": "deadlock-sp-multiple-tables",
+  "prompt": "SP with multiple table updates in single transaction causing deadlocks under concurrent access",
+  "assertions": [
+    "Report contains a severity summary table",
+    "Report identifies lock order conflict as deadlock cause",
+    "Report identifies wide transaction scope",
+    "Report provides CREATE INDEX recommendations",
+    "Report provides actionable rewrite",
+    "Report states what info was provided vs missing",
+    "Report distinguishes confirmed vs speculative findings"
+  ]
+}

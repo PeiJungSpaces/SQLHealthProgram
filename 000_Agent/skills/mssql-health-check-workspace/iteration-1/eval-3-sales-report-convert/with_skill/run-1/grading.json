@@ -1,0 +1,11 @@
+{
+  "expectations": [
+    {"text": "Report identifies CONVERT wrapping date column disables index", "passed": true, "evidence": "Problem 1: SQL Server must scan every row after CONVERT; Index completely bypassed"},
+    {"text": "Report explains why added indexes are not helping", "passed": true, "evidence": "States directly: Index added is not enough; must also remove CONVERT from WHERE clause"},
+    {"text": "Report identifies correlated subquery executing once per customer row", "passed": true, "evidence": "Problem 2 identifies: correlated subquery runs once per Customer in result set"},
+    {"text": "Report provides correct date range syntax without CONVERT", "passed": true, "evidence": "Rewritten SP uses OrderDate >= @StartDate AND OrderDate < DATEADD(DAY, 1, @EndDate)"},
+    {"text": "Report provides complete rewritten stored procedure", "passed": true, "evidence": "Provides complete CREATE PROCEDURE with CTE ReturnSummary and LEFT JOIN"},
+    {"text": "Report contains a severity summary table", "passed": true, "evidence": "Has severity table with high/medium levels at the top of report"}
+  ],
+  "summary": {"passed": 6, "failed": 0, "total": 6, "pass_rate": 1.0}
+}

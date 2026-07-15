@@ -1,0 +1,40 @@
+{
+  "expectations": [
+    {
+      "text": "Report identifies that CONVERT(VARCHAR, OrderDate, 111) wrapping the column in WHERE clause causes all indexes on OrderDate to be bypassed",
+      "passed": true,
+      "evidence": "Section 問題 1 explains: 'SQL Server 無法利用 Index 的排序結構做範圍搜尋，必須把 50 萬筆資料全部撈出來'"
+    },
+    {
+      "text": "Report explicitly explains why the indexes the user added are not helping — because the CONVERT function prevents index seeks",
+      "passed": true,
+      "evidence": "States: '這正是你加了 Index 卻沒有改善的根本原因'"
+    },
+    {
+      "text": "Report identifies the correlated subquery for ReturnCount as a performance issue that executes once per customer row",
+      "passed": true,
+      "evidence": "Section 問題 2 identifies per-customer execution; estimates N customers × full table scan"
+    },
+    {
+      "text": "Report provides correct date range syntax without CONVERT wrapping (direct comparison)",
+      "passed": true,
+      "evidence": "Rewritten SP uses direct date comparison with DATEADD for boundary handling"
+    },
+    {
+      "text": "Report provides a complete rewritten stored procedure",
+      "passed": true,
+      "evidence": "Provides complete rewritten SP with CTE + LEFT JOIN"
+    },
+    {
+      "text": "Report contains a severity summary table",
+      "passed": false,
+      "evidence": "Has prose problem list (一、問題摘要) and comparison table but no formal 高/中/低 severity table at the start"
+    }
+  ],
+  "summary": {
+    "passed": 5,
+    "failed": 1,
+    "total": 6,
+    "pass_rate": 0.833
+  }
+}

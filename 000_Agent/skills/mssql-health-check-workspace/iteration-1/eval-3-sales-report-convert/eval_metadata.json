@@ -1,0 +1,13 @@
+{
+  "eval_id": 3,
+  "eval_name": "sales-report-convert-index-bypass",
+  "prompt": "Sales report SP using CONVERT on date columns causing index bypass and correlated subquery performance issues on 500k records",
+  "assertions": [
+    "Report identifies CONVERT disables index on date column",
+    "Report explains why added indexes are not helping",
+    "Report identifies correlated subquery problem",
+    "Report provides correct date range syntax",
+    "Report provides complete rewritten SP",
+    "Report contains severity summary table"
+  ]
+}

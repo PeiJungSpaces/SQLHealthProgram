@@ -1,0 +1,45 @@
+{
+  "expectations": [
+    {
+      "text": "Report contains a severity summary table with columns for severity level, problem description, and category",
+      "passed": true,
+      "evidence": "Has '問題優先順序總結' table at end with P0/P1/P2 priority levels"
+    },
+    {
+      "text": "Report identifies that concurrent sessions acquiring locks on tables in different orders causes circular wait / deadlock",
+      "passed": true,
+      "evidence": "Shows 連線A/連線B circular wait diagram with T1-T4 timeline"
+    },
+    {
+      "text": "Report identifies that the transaction spans multiple UPDATE operations keeping locks held too long",
+      "passed": true,
+      "evidence": "States 'Transaction 持有鎖時間過長' in performance section"
+    },
+    {
+      "text": "Report provides at least one specific CREATE INDEX recommendation",
+      "passed": true,
+      "evidence": "Provides 3 CREATE INDEX statements for Orders, Inventory, and Sales"
+    },
+    {
+      "text": "Report provides an actionable fix — either a rewritten SP or specific code changes, not just problem descriptions",
+      "passed": true,
+      "evidence": "Provides complete rewritten SP using Table Variable with UPDLOCK hints"
+    },
+    {
+      "text": "Report explicitly states what information was provided and what is missing (SP code, DDL, Deadlock Graph, Execution Plan)",
+      "passed": false,
+      "evidence": "No section indicating what was provided vs missing information"
+    },
+    {
+      "text": "Report distinguishes between confirmed issues and inferred/speculative ones",
+      "passed": false,
+      "evidence": "All findings stated with equal confidence; no speculation labels used"
+    }
+  ],
+  "summary": {
+    "passed": 5,
+    "failed": 2,
+    "total": 7,
+    "pass_rate": 0.714
+  }
+}

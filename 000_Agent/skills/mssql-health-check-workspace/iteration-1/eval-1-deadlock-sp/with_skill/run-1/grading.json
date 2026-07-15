@@ -1,0 +1,12 @@
+{
+  "expectations": [
+    {"text": "Report contains a severity summary table", "passed": true, "evidence": "Has severity table with high/medium/low levels covering 5 items"},
+    {"text": "Report identifies lock order conflict as deadlock cause", "passed": true, "evidence": "Describes Inventory-Sales-Orders lock order and Session A/B circular wait scenario"},
+    {"text": "Report identifies wide transaction scope", "passed": true, "evidence": "Lists Transaction spanning 3 UPDATEs as high severity item"},
+    {"text": "Report provides CREATE INDEX recommendations", "passed": true, "evidence": "Provides 3 CREATE INDEX statements including Filtered Index on Orders.Status"},
+    {"text": "Report provides actionable rewrite", "passed": true, "evidence": "Provides complete rewritten SP using OUTPUT clause and Table Variable"},
+    {"text": "Report states what info was provided vs missing", "passed": true, "evidence": "Header explicitly lists: SP code provided, DDL/Deadlock Graph/Execution Plan missing"},
+    {"text": "Report distinguishes confirmed vs speculative findings", "passed": true, "evidence": "Uses speculation labels for Index suggestions; notes Deadlock Graph needed to confirm"}
+  ],
+  "summary": {"passed": 7, "failed": 0, "total": 7, "pass_rate": 1.0}
+}

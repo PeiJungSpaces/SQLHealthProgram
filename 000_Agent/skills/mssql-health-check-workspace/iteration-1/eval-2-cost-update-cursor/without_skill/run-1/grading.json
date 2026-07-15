@@ -1,0 +1,11 @@
+{
+  "expectations": [
+    {"text": "Report identifies CURSOR row-by-row processing as primary performance bottleneck", "passed": true, "evidence": "First item rated extremely high severity; section explains row-by-row as slow-by-slow"},
+    {"text": "Report identifies per-row BEGIN TRANSACTION / COMMIT as deadlock risk", "passed": true, "evidence": "Section on Micro-Transaction anti-pattern explains 50k log flushes; mentions WRITELOG wait type"},
+    {"text": "Report provides complete SET-BASED rewrite replacing CURSOR", "passed": true, "evidence": "Plan A provides complete SET-BASED rewrite; Plan B provides batch processing alternative"},
+    {"text": "Report contains a severity summary table", "passed": true, "evidence": "Has problem summary table with #/problem/category/severity columns at the top"},
+    {"text": "Report provides index recommendation for PurchaseOrderDetail", "passed": true, "evidence": "Provides CREATE INDEX with Status/ReceiveDate and INCLUDE clause"},
+    {"text": "Report explains S Lock to X Lock deadlock mechanism", "passed": true, "evidence": "Section shows T1/T2 deadlock scenario with S Lock to X Lock upgrade pattern"}
+  ],
+  "summary": {"passed": 6, "failed": 0, "total": 6, "pass_rate": 1.0}
+}

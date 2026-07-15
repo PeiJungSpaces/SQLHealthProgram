@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls \"C:\\\\Users\\\\user\\\\AppData\\\\Roaming\\\\Claude\\\\local-agent-mode-sessions\\\\skills-plugin\\\\d48c3ee1-9494-4fec-a6c6-2be70fc2024f\\\\89459e4a-b1b5-4a82-9a35-2ca6bb2446ad\\\\skills\\\\\")",
+      "Bash(mkdir -p \"C:/Users/user/AppData/Roaming/Claude/local-agent-mode-sessions/skills-plugin/d48c3ee1-9494-4fec-a6c6-2be70fc2024f/89459e4a-b1b5-4a82-9a35-2ca6bb2446ad/skills/mssql-health-check\")",
+      "Bash(mkdir -p C:/Users/user/AppData/Roaming/Claude/local-agent-mode-sessions/skills-plugin/d48c3ee1-9494-4fec-a6c6-2be70fc2024f/89459e4a-b1b5-4a82-9a35-2ca6bb2446ad/skills/mssql-health-check-workspace/iteration-1/__TRACKED_VAR__/with_skill/outputs)",
+      "Bash(mkdir -p C:/Users/user/AppData/Roaming/Claude/local-agent-mode-sessions/skills-plugin/d48c3ee1-9494-4fec-a6c6-2be70fc2024f/89459e4a-b1b5-4a82-9a35-2ca6bb2446ad/skills/mssql-health-check-workspace/iteration-1/__TRACKED_VAR__/without_skill/outputs)",
+      "Bash(python -m scripts.aggregate_benchmark C:/Users/user/AppData/Roaming/Claude/local-agent-mode-sessions/skills-plugin/d48c3ee1-9494-4fec-a6c6-2be70fc2024f/89459e4a-b1b5-4a82-9a35-2ca6bb2446ad/skills/mssql-health-check-workspace/iteration-1 --skill-name mssql-health-check)",
+      "Bash(python -c \"import os; path='C:\\\\\\\\\\\\\\\\Users\\\\\\\\\\\\\\\\user\\\\\\\\\\\\\\\\AppData\\\\\\\\\\\\\\\\Roaming\\\\\\\\\\\\\\\\Claude\\\\\\\\\\\\\\\\local-agent-mode-sessions\\\\\\\\\\\\\\\\skills-plugin\\\\\\\\\\\\\\\\d48c3ee1-9494-4fec-a6c6-2be70fc2024f\\\\\\\\\\\\\\\\89459e4a-b1b5-4a82-9a35-2ca6bb2446ad\\\\\\\\\\\\\\\\skills'; print\\(os.path.exists\\(path\\)\\); print\\(os.listdir\\(path\\) if os.path.exists\\(path\\) else 'not found'\\)\")",
+      "Bash(mkdir -p D:/ClaudeFile/my-agent/000_Agent/skills/mssql-health-check-workspace/iteration-1/__TRACKED_VAR__/with_skill/run-1)",
+      "Bash(mkdir -p D:/ClaudeFile/my-agent/000_Agent/skills/mssql-health-check-workspace/iteration-1/__TRACKED_VAR__/without_skill/run-1)",
+      "Bash(powershell.exe -Command \"python 'C:\\\\Users\\\\user\\\\AppData\\\\Roaming\\\\Claude\\\\local-agent-mode-sessions\\\\skills-plugin\\\\d48c3ee1-9494-4fec-a6c6-2be70fc2024f\\\\89459e4a-b1b5-4a82-9a35-2ca6bb2446ad\\\\skills\\\\skill-creator\\\\eval-viewer\\\\generate_review.py' --help 2>&1\")",
+      "mcp__Claude_in_Chrome__list_connected_browsers",
+      "Bash(PYTHONUTF8=1 python -X utf8 scripts/package_skill.py \"D:\\\\ClaudeFile\\\\my-agent\\\\000_Agent\\\\skills\\\\mssql-health-check\" --output \"D:\\\\ClaudeFile\\\\my-agent\\\\000_Agent\\\\skills\\\\mssql-health-check.skill\")",
+      "Bash(echo \"Exit: $?\")",
+      "Bash(PYTHONUTF8=1 python -X utf8 -m scripts.package_skill \"D:\\\\ClaudeFile\\\\my-agent\\\\000_Agent\\\\skills\\\\mssql-health-check\" --output \"D:\\\\ClaudeFile\\\\my-agent\\\\000_Agent\\\\skills\\\\mssql-health-check.skill\")",
+      "Bash(PYTHONUTF8=1 python -X utf8 -c ' *)",
+      "Bash(pip install *)",
+      "Bash(echo \"PyYAML installed: $?\")"
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "skill_name": "mssql-health-check",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "我這支 SP 最近一直出現 deadlock 錯誤，大概每天發生 2-3 次，通常在白天尖峰時段。我們有多個應用程式會同時呼叫這支 SP，幫我分析一下哪裡有問題：[sp_UpdateInventoryAndSales T-SQL]",
+      "expected_output": "結構化 Markdown 診斷報告，包含：嚴重度摘要表、死結風險分析（鎖定順序問題）、Transaction 範圍過大說明、Index 建議、具體改善方案",
+      "expectations": [
+        "Report contains a severity summary table with columns for severity level, problem description, and category",
+        "Report identifies that concurrent sessions acquiring locks on tables in different orders causes circular wait / deadlock",
+        "Report identifies that the transaction spans multiple UPDATE operations keeping locks held too long",
+        "Report provides at least one specific CREATE INDEX recommendation",
+        "Report provides an actionable fix — either a rewritten SP or specific code changes, not just problem descriptions",
+        "Report explicitly states what information was provided and what is missing (SP code, DDL, Deadlock Graph, Execution Plan)",
+        "Report distinguishes between confirmed issues and inferred/speculative ones"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "我們成本更新的預存程式跑很久，5萬筆資料要跑超過10分鐘，有時候還會被其他在線查詢鎖死，導致整個作業失敗要重跑。幫我健診一下：[sp_UpdateProductCost CURSOR T-SQL]",
+      "expected_output": "應識別 CURSOR 逐行處理為主要效能問題、每行開關 Transaction 的死結風險、提供 SET-BASED 改寫版本、Index 建議",
+      "expectations": [
+        "Report identifies CURSOR row-by-row processing as the primary performance bottleneck",
+        "Report identifies per-row BEGIN TRANSACTION / COMMIT as a deadlock risk and performance issue",
+        "Report provides a complete SET-BASED rewrite that replaces the CURSOR",
+        "Report contains a severity summary table",
+        "Report provides at least one specific index recommendation for PurchaseOrderDetail",
+        "Report explains the deadlock mechanism — specifically how the S Lock to X Lock upgrade inside the CURSOR causes conflicts with concurrent queries"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "業務部門的銷售報表查詢愈來愈慢，資料量大概 50 萬筆訂單，我有加了一些 Index 但感覺沒什麼改善，幫我看看哪裡有問題：[sp_GetSalesReport with CONVERT T-SQL]",
+      "expected_output": "應識別 CONVERT 讓 Index 失效的根本原因、解釋為何加了 Index 沒用、識別相關子查詢問題、提供正確日期語法和改寫版本",
+      "expectations": [
+        "Report identifies that CONVERT(VARCHAR, OrderDate, 111) wrapping the column in WHERE clause causes all indexes on OrderDate to be bypassed",
+        "Report explicitly explains why the indexes the user added are not helping — because the CONVERT function prevents index seeks",
+        "Report identifies the correlated subquery for ReturnCount as a performance issue that executes once per customer row",
+        "Report provides correct date range syntax without CONVERT wrapping (direct comparison)",
+        "Report provides a complete rewritten stored procedure",
+        "Report contains a severity summary table"
+      ]
+    }
+  ]
+}

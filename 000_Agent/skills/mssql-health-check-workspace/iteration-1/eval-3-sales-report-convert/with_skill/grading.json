@@ -1,0 +1,40 @@
+{
+  "expectations": [
+    {
+      "text": "Report identifies that CONVERT(VARCHAR, OrderDate, 111) wrapping the column in WHERE clause causes all indexes on OrderDate to be bypassed",
+      "passed": true,
+      "evidence": "問題 1 states: '對欄位本身套函式，SQL Server 必須對每一行都計算一次 CONVERT 後才比對'"
+    },
+    {
+      "text": "Report explicitly explains why the indexes the user added are not helping — because the CONVERT function prevents index seeks",
+      "passed": true,
+      "evidence": "States '這就是加了 Index 也沒用的根本原因' and '重要提醒：Index 建了不夠，還要同時修改 WHERE 條件'"
+    },
+    {
+      "text": "Report identifies the correlated subquery for ReturnCount as a performance issue that executes once per customer row",
+      "passed": true,
+      "evidence": "問題 2 identifies: '相關子查詢對 OrderReturns 每個 Customer 各執行一次'"
+    },
+    {
+      "text": "Report provides correct date range syntax without CONVERT wrapping (direct comparison)",
+      "passed": true,
+      "evidence": "Rewritten SP uses 'o.OrderDate >= @StartDate AND o.OrderDate < DATEADD(DAY, 1, @EndDate)'"
+    },
+    {
+      "text": "Report provides a complete rewritten stored procedure",
+      "passed": true,
+      "evidence": "Provides complete CREATE PROCEDURE with CTE ReturnSummary and LEFT JOIN"
+    },
+    {
+      "text": "Report contains a severity summary table",
+      "passed": true,
+      "evidence": "Has 摘要：主要問題 table with 嚴重度/問題/類別 at the top"
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  }
+}

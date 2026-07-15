@@ -1,0 +1,40 @@
+{
+  "expectations": [
+    {
+      "text": "Report identifies CURSOR row-by-row processing as the primary performance bottleneck",
+      "passed": true,
+      "evidence": "First high-severity item: 'CURSOR 逐行處理 5 萬筆，每行一次 SELECT + UPDATE + INSERT，總計 15 萬次單筆操作'"
+    },
+    {
+      "text": "Report identifies per-row BEGIN TRANSACTION / COMMIT as a deadlock risk and performance issue",
+      "passed": true,
+      "evidence": "Second high-severity item explicitly covers per-row Transaction as deadlock risk"
+    },
+    {
+      "text": "Report provides a complete SET-BASED rewrite that replaces the CURSOR",
+      "passed": true,
+      "evidence": "Provides complete SET-BASED rewrite using UPDATE...OUTPUT INTO CostHistory pattern"
+    },
+    {
+      "text": "Report contains a severity summary table",
+      "passed": true,
+      "evidence": "Has 摘要：主要問題 table with 7 items across 嚴重度/問題/類別 columns"
+    },
+    {
+      "text": "Report provides at least one specific index recommendation for PurchaseOrderDetail",
+      "passed": true,
+      "evidence": "Provides CREATE NONCLUSTERED INDEX IX_PurchaseOrderDetail_ReceiveDate_Status with INCLUDE"
+    },
+    {
+      "text": "Report explains the deadlock mechanism — specifically how the S Lock to X Lock upgrade inside the CURSOR causes conflicts with concurrent queries",
+      "passed": true,
+      "evidence": "問題 1 shows S Lock → X Lock upgrade deadlock pattern explicitly with Session A/B scenario"
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  }
+}

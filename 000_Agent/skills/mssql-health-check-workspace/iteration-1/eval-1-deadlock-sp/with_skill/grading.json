@@ -1,0 +1,45 @@
+{
+  "expectations": [
+    {
+      "text": "Report contains a severity summary table with columns for severity level, problem description, and category",
+      "passed": true,
+      "evidence": "Has 摘要：主要問題 table with 嚴重度/問題/類別 columns listing 3 high-severity and 2 lower items"
+    },
+    {
+      "text": "Report identifies that concurrent sessions acquiring locks on tables in different orders causes circular wait / deadlock",
+      "passed": true,
+      "evidence": "Explicitly describes Inventory→Sales→Orders lock order and shows Session A/B circular wait scenario"
+    },
+    {
+      "text": "Report identifies that the transaction spans multiple UPDATE operations keeping locks held too long",
+      "passed": true,
+      "evidence": "Lists 'Transaction 範圍過大，三次 UPDATE 全程持鎖' as high severity item in summary table"
+    },
+    {
+      "text": "Report provides at least one specific CREATE INDEX recommendation",
+      "passed": true,
+      "evidence": "Provides 3 CREATE INDEX statements including a Filtered Index on Orders.Status"
+    },
+    {
+      "text": "Report provides an actionable fix — either a rewritten SP or specific code changes, not just problem descriptions",
+      "passed": true,
+      "evidence": "Provides complete rewritten SP using OUTPUT clause and Table Variable with explanation of each improvement"
+    },
+    {
+      "text": "Report explicitly states what information was provided and what is missing (SP code, DDL, Deadlock Graph, Execution Plan)",
+      "passed": true,
+      "evidence": "Header: '已提供資訊：SP 程式碼 ✓ / DDL ✗ / Deadlock Graph ✗ / 執行計畫 ✗'"
+    },
+    {
+      "text": "Report distinguishes between confirmed issues and inferred/speculative ones",
+      "passed": true,
+      "evidence": "Uses （推測） label for Index suggestions since no DDL; notes Deadlock Graph needed to confirm deadlock pattern"
+    }
+  ],
+  "summary": {
+    "passed": 7,
+    "failed": 0,
+    "total": 7,
+    "pass_rate": 1.0
+  }
+}

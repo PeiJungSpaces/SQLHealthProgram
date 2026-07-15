@@ -1,0 +1,13 @@
+{
+  "eval_id": 2,
+  "eval_name": "cost-update-cursor-performance",
+  "prompt": "Cost update SP using CURSOR with per-row transactions causing slow performance and deadlocks on 50k records",
+  "assertions": [
+    "Report identifies CURSOR as main performance problem",
+    "Report identifies per-row transaction as deadlock risk",
+    "Report provides SET-BASED rewrite",
+    "Report contains severity summary table",
+    "Report provides index recommendation for PurchaseOrderDetail",
+    "Report explains S Lock to X Lock deadlock mechanism"
+  ]
+}

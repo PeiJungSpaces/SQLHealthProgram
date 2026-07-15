@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eval Review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --surface: #ffffff;
+      --border: #e8e6dc;
+      --text: #141413;
+      --text-muted: #b0aea5;
+      --accent: #d97757;
+      --accent-hover: #c4613f;
+      --green: #788c5d;
+      --green-bg: #eef2e8;
+      --red: #c44;
+      --red-bg: #fceaea;
+      --header-bg: #141413;
+      --header-text: #faf9f5;
+      --radius: 6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Lora', Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---- Header ---- */
+    .header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .header h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    .header .instructions {
+      font-size: 0.8rem;
+      opacity: 0.7;
+      margin-top: 0.25rem;
+    }
+    .header .progress {
+      font-size: 0.875rem;
+      opacity: 0.8;
+      text-align: right;
+    }
+
+    /* ---- Main content ---- */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* ---- Sections ---- */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      flex-shrink: 0;
+    }
+    .section-header {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.75rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .section-body {
+      padding: 1rem;
+    }
+
+    /* ---- Config badge ---- */
+    .config-badge {
+      display: inline-block;
+      padding: 0.2rem 0.625rem;
+      border-radius: 9999px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-left: 0.75rem;
+      vertical-align: middle;
+    }
+    .config-badge.config-primary {
+      background: rgba(33, 150, 243, 0.12);
+      color: #1976d2;
+    }
+    .config-badge.config-baseline {
+      background: rgba(255, 193, 7, 0.15);
+      color: #f57f17;
+    }
+
+    /* ---- Prompt ---- */
+    .prompt-text {
+      white-space: pre-wrap;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+
+    /* ---- Outputs ---- */
+    .output-file {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .output-file + .output-file {
+      margin-top: 1rem;
+    }
+    .output-file-header {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .output-file-header .dl-btn {
+      font-size: 0.7rem;
+      color: var(--accent);
+      text-decoration: none;
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-weight: 500;
+      opacity: 0.8;
+    }
+    .output-file-header .dl-btn:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+    .output-file-content {
+      padding: 0.75rem;
+      overflow-x: auto;
+    }
+    .output-file-content pre {
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+    }
+    .output-file-content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+    }
+    .output-file-content iframe {
+      width: 100%;
+      height: 600px;
+      border: none;
+    }
+    .output-file-content table {
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      width: 100%;
+    }
+    .output-file-content table td,
+    .output-file-content table th {
+      border: 1px solid var(--border);
+      padding: 0.375rem 0.5rem;
+      text-align: left;
+    }
+    .output-file-content table th {
+      background: var(--bg);
+      font-weight: 600;
+    }
+    .output-file-content .download-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .output-file-content .download-link:hover {
+      background: var(--border);
+    }
+    .empty-state {
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    /* ---- Feedback ---- */
+    .prev-feedback {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.625rem 0.75rem;
+      margin-top: 0.75rem;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .prev-feedback-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.25rem;
+      color: var(--text-muted);
+    }
+    .feedback-textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      resize: vertical;
+      color: var(--text);
+    }
+    .feedback-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    .feedback-status {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      min-height: 1.1em;
+    }
+
+    /* ---- Grades (collapsible) ---- */
+    .grades-toggle {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .grades-toggle:hover {
+      color: var(--accent);
+    }
+    .grades-toggle .arrow {
+      margin-right: 0.5rem;
+      transition: transform 0.15s;
+      font-size: 0.75rem;
+    }
+    .grades-toggle .arrow.open {
+      transform: rotate(90deg);
+    }
+    .grades-content {
+      display: none;
+      margin-top: 0.75rem;
+    }
+    .grades-content.open {
+      display: block;
+    }
+    .grades-summary {
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .grade-badge {
+      display: inline-block;
+      padding: 0.125rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .grade-pass { background: var(--green-bg); color: var(--green); }
+    .grade-fail { background: var(--red-bg); color: var(--red); }
+    .assertion-list {
+      list-style: none;
+    }
+    .assertion-item {
+      padding: 0.625rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8125rem;
+    }
+    .assertion-item:last-child { border-bottom: none; }
+    .assertion-status {
+      font-weight: 600;
+      margin-right: 0.5rem;
+    }
+    .assertion-status.pass { color: var(--green); }
+    .assertion-status.fail { color: var(--red); }
+    .assertion-evidence {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      margin-top: 0.25rem;
+      padding-left: 1.5rem;
+    }
+
+    /* ---- View tabs ---- */
+    .view-tabs {
+      display: flex;
+      gap: 0;
+      padding: 0 2rem;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .view-tab {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.625rem 1.25rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .view-tab:hover { color: var(--text); }
+    .view-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .view-panel { display: none; }
+    .view-panel.active { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+
+    /* ---- Benchmark view ---- */
+    .benchmark-view {
+      padding: 1.5rem 2rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .benchmark-table {
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.8125rem;
+      width: 100%;
+      margin-bottom: 1.5rem;
+    }
+    .benchmark-table th, .benchmark-table td {
+      padding: 0.625rem 0.75rem;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+    .benchmark-table th {
+      font-family: 'Poppins', sans-serif;
+      background: var(--header-bg);
+      color: var(--header-text);
+      font-weight: 500;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .benchmark-table tr:hover { background: var(--bg); }
+    .benchmark-table tr.benchmark-row-with { background: rgba(33, 150, 243, 0.06); }
+    .benchmark-table tr.benchmark-row-without { background: rgba(255, 193, 7, 0.06); }
+    .benchmark-table tr.benchmark-row-with:hover { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-without:hover { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-table tr.benchmark-row-avg { font-weight: 600; border-top: 2px solid var(--border); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-with { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-without { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-delta-positive { color: var(--green); font-weight: 600; }
+    .benchmark-delta-negative { color: var(--red); font-weight: 600; }
+    .benchmark-notes {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+    .benchmark-notes h3 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+    }
+    .benchmark-notes ul {
+      list-style: disc;
+      padding-left: 1.25rem;
+    }
+    .benchmark-notes li {
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      margin-bottom: 0.375rem;
+    }
+    .benchmark-empty {
+      color: var(--text-muted);
+      font-style: italic;
+      text-align: center;
+      padding: 3rem;
+    }
+
+    /* ---- Navigation ---- */
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+    .nav-btn:hover:not(:disabled) {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .done-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .done-btn:hover {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .done-btn.ready {
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+    }
+    .done-btn.ready:hover {
+      background: var(--accent-hover);
+    }
+    /* ---- Done overlay ---- */
+    .done-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+    .done-overlay.visible {
+      display: flex;
+    }
+    .done-card {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 2rem 3rem;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 500px;
+    }
+    .done-card h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .done-card p {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+    .done-card .btn-row {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+    .done-card button {
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+    .done-card button:hover {
+      background: var(--bg);
+    }
+    /* ---- Toast ---- */
+    .toast {
+      position: fixed;
+      bottom: 5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 0.625rem 1.25rem;
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      z-index: 200;
+    }
+    .toast.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" style="height:100vh; display:flex; flex-direction:column;">
+    <div class="header">
+      <div>
+        <h1>Eval Review: <span id="skill-name"></span></h1>
+        <div class="instructions">Review each output and leave feedback below. Navigate with arrow keys or buttons. When done, copy feedback and paste into Claude Code.</div>
+      </div>
+      <div class="progress" id="progress"></div>
+    </div>
+
+    <!-- View tabs (only shown when benchmark data exists) -->
+    <div class="view-tabs" id="view-tabs" style="display:none;">
+      <button class="view-tab active" onclick="switchView('outputs')">Outputs</button>
+      <button class="view-tab" onclick="switchView('benchmark')">Benchmark</button>
+    </div>
+
+    <!-- Outputs panel (qualitative review) -->
+    <div class="view-panel active" id="panel-outputs">
+    <div class="main">
+      <!-- Prompt -->
+      <div class="section">
+        <div class="section-header">Prompt <span class="config-badge" id="config-badge" style="display:none;"></span></div>
+        <div class="section-body">
+          <div class="prompt-text" id="prompt-text"></div>
+        </div>
+      </div>
+
+      <!-- Outputs -->
+      <div class="section">
+        <div class="section-header">Output</div>
+        <div class="section-body" id="outputs-body">
+          <div class="empty-state">No output files found</div>
+        </div>
+      </div>
+
+      <!-- Previous Output (collapsible) -->
+      <div class="section" id="prev-outputs-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="togglePrevOutputs()">
+            <span class="arrow" id="prev-outputs-arrow">&#9654;</span>
+            Previous Output
+          </div>
+        </div>
+        <div class="grades-content" id="prev-outputs-content"></div>
+      </div>
+
+      <!-- Grades (collapsible) -->
+      <div class="section" id="grades-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="toggleGrades()">
+            <span class="arrow" id="grades-arrow">&#9654;</span>
+            Formal Grades
+          </div>
+        </div>
+        <div class="grades-content" id="grades-content"></div>
+      </div>
+
+      <!-- Feedback -->
+      <div class="section">
+        <div class="section-header">Your Feedback</div>
+        <div class="section-body">
+          <textarea
+            class="feedback-textarea"
+            id="feedback"
+            placeholder="What do you think of this output? Any issues, suggestions, or things that look great?"
+          ></textarea>
+          <div class="feedback-status" id="feedback-status"></div>
+          <div class="prev-feedback" id="prev-feedback" style="display:none;">
+            <div class="prev-feedback-label">Previous feedback</div>
+            <div id="prev-feedback-text"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav" id="outputs-nav">
+      <button class="nav-btn" id="prev-btn" onclick="navigate(-1)">&#8592; Previous</button>
+      <button class="done-btn" id="done-btn" onclick="showDoneDialog()">Submit All Reviews</button>
+      <button class="nav-btn" id="next-btn" onclick="navigate(1)">Next &#8594;</button>
+    </div>
+    </div><!-- end panel-outputs -->
+
+    <!-- Benchmark panel (quantitative stats) -->
+    <div class="view-panel" id="panel-benchmark">
+      <div class="benchmark-view" id="benchmark-content">
+        <div class="benchmark-empty">No benchmark data available. Run a benchmark to see quantitative results here.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Done overlay -->
+  <div class="done-overlay" id="done-overlay">
+    <div class="done-card">
+      <h2>Review Complete</h2>
+      <p>Your feedback has been saved. Go back to your Claude Code session and tell Claude you're done reviewing.</p>
+      <div class="btn-row">
+        <button onclick="closeDoneDialog()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ---- Embedded data (injected by generate_review.py) ----
+    const EMBEDDED_DATA = {"skill_name": "mssql-health-check", "runs": [{"id": "eval-1-deadlock-sp-with_skill", "prompt": "SP with multiple table updates in single transaction causing deadlocks under concurrent access", "eval_id": 1, "outputs": [{"name": "report.md", "type": "text", "content": "## SQL Server \u6548\u80fd\u5065\u8a3a\u5831\u544a\n\n**\u5206\u6790\u5c0d\u8c61\uff1a** `sp_UpdateInventoryAndSales`\n**\u5206\u6790\u65e5\u671f\uff1a** 2026-05-25\n**\u5df2\u63d0\u4f9b\u8cc7\u8a0a\uff1a** SP \u7a0b\u5f0f\u78bc \u2713 / DDL \u2717 / Deadlock Graph \u2717 / \u57f7\u884c\u8a08\u756b \u2717\n\n---\n\n### \u6458\u8981\uff1a\u4e3b\u8981\u554f\u984c\n\n| \u56b4\u91cd\u5ea6 | \u554f\u984c | \u985e\u5225 |\n|--------|------|------|\n| \u9ad8 | Transaction \u7bc4\u570d\u904e\u5927\uff0c\u4e09\u6b21 UPDATE \u5168\u7a0b\u6301\u9396\uff0c\u5c16\u5cf0\u4e26\u884c\u6642\u6b7b\u7d50\u6a5f\u7387\u76f4\u7dda\u4e0a\u5347 | \u6b7b\u7d50\u98a8\u96aa |\n| \u9ad8 | \u9396\u5b9a\u9806\u5e8f\u53ef\u80fd\u8207\u5176\u4ed6\u67e5\u8a62\u885d\u7a81\uff08Orders/Inventory/Sales \u5b58\u53d6\u9806\u5e8f\u4e0d\u7d71\u4e00\uff09 | \u6b7b\u7d50\u98a8\u96aa |\n| \u9ad8 | `WHERE Status = 'Pending'` \u91cd\u8907\u6383\u63cf Orders \u4e09\u6b21\uff0c\u4f4e\u9078\u64c7\u6027\u6b04\u4f4d\u6975\u53ef\u80fd Table Scan | \u6548\u80fd\u74f6\u9838 / Index |\n| \u4e2d | Inventory UPDATE \u672a\u5f59\u7e3d\u540c ProductID \u7684\u591a\u7b46 Pending \u8a02\u55ae\uff0c\u53ef\u80fd\u9020\u6210\u8a08\u7b97\u932f\u8aa4 | \u5beb\u6cd5 |\n| \u4f4e | SP \u547d\u540d\u4f7f\u7528 `sp_` \u524d\u7db4\uff08SQL Server \u4fdd\u7559\u7d66\u7cfb\u7d71 SP\uff0c\u6709\u8f15\u5fae\u6548\u80fd\u61f2\u7f70\uff09 | \u5beb\u6cd5 |\n\n---\n\n### \u6b7b\u7d50\u98a8\u96aa\u5206\u6790\n\n#### 1. \u9396\u5b9a\u9806\u5e8f\u8207\u5176\u4ed6 Session \u885d\u7a81\uff08\u78ba\u8a8d\u70ba\u9ad8\u98a8\u96aa\uff09\n\n\u9019\u652f SP \u5728\u55ae\u4e00 Transaction \u5167\u4f9d\u5e8f\u5b58\u53d6\uff1a`Inventory \u2192 Sales \u2192 Orders`\n\n\u6b7b\u7d50\u4e0d\u9700\u8981\u5169\u500b Session \u57f7\u884c\u540c\u4e00\u652f SP\uff0c\u53ea\u8981\u6709\u5176\u4ed6\u67e5\u8a62\u4ee5\u4e0d\u540c\u9806\u5e8f\u5b58\u53d6\u540c\u4e00\u6279\u8868\uff0c\u5c31\u6703\u5f62\u6210\u5faa\u74b0\u7b49\u5f85\uff1a\n\n```\nSession A\uff08sp_UpdateInventoryAndSales\uff09\uff1a\n  \u5df2\u9396\u4f4f Inventory\uff08X Lock\uff09\u2192 \u7b49\u5f85 Orders \u4e0a\u7684\u9396\uff08\u88ab Session B \u6301\u6709\uff09\n\nSession B\uff08\u8a02\u55ae\u67e5\u8a62 / \u5176\u4ed6 SP\uff09\uff1a\n  \u5df2\u9396\u4f4f Orders\uff08S/X Lock\uff09\u2192 \u7b49\u5f85 Inventory \u4e0a\u7684\u9396\uff08\u88ab Session A \u6301\u6709\uff09\n\n\u2192 \u5faa\u74b0\u7b49\u5f85 \u2192 SQL Server \u9078\u4e00\u500b Session \u70ba Deadlock Victim \u2192 \u56de\u6efe\n```\n\n\u8981\u78ba\u8a8d\u5be6\u969b\u6b7b\u7d50\u96d9\u65b9\u548c\u8cc7\u6e90\uff0c\u9700\u8981 **Deadlock Graph XML**\uff08\u53ef\u5f9e Extended Events system_health session \u53d6\u5f97\uff09\u3002\n\n#### 2. Transaction \u7bc4\u570d\u904e\u5927\uff08\u78ba\u8a8d\u70ba\u9ad8\u98a8\u96aa\uff09\n\n`BEGIN TRANSACTION` \u5230 `COMMIT` \u5305\u542b\u4e09\u6b21 UPDATE\uff0c\u9396\u5b9a\u5f9e\u7b2c\u4e00\u500b UPDATE \u958b\u59cb\u76f4\u5230\u6700\u5f8c COMMIT \u624d\u5168\u90e8\u91cb\u653e\uff0c\u5c16\u5cf0\u4e26\u884c\u6642\u591a\u500b Session \u4e92\u76f8\u7b49\u5f85\u3002\n\n---\n\n### \u67e5\u8a62\u6548\u80fd\u74f6\u9838\n\n#### 1. `Orders` \u8868\u88ab\u6383\u63cf\u4e09\u6b21\n\nWHERE `Status = 'Pending'` \u5728\u4e09\u500b UPDATE \u4e2d\u5404\u51fa\u73fe\u4e00\u6b21\uff0cI/O \u6210\u672c\u91cd\u8907\u4e09\u500d\uff0c\u4e14\u6bcf\u6b21\u6383\u63cf\u90fd\u9700\u8981\u6301\u9396\u3002\n\n#### 2. `Status` \u6b04\u4f4d\u70ba\u4f4e\u9078\u64c7\u6027\uff08\u63a8\u6e2c\uff09\n\n`Status` \u53ea\u6709\u5e7e\u500b\u503c\uff0c\u9078\u64c7\u6027\u6975\u4f4e\uff0c\u55ae\u7368\u5efa Index \u6548\u679c\u5dee\u3002\u63a8\u85a6\u6539\u7528 **Filtered Index**\u3002\n\n---\n\n### Index \u5efa\u8b70\n\n\uff08\u56e0\u7121 DDL\uff0c\u4ee5\u4e0b\u70ba\u63a8\u6e2c\u6027\u5efa\u8b70\uff0c\u78ba\u8a8d\u73fe\u6709 Index \u5f8c\u57f7\u884c\uff09\n\n```sql\n-- \u5efa\u8b70 1\uff1aOrders.Status \u7684 Filtered Index\uff08\u53ea\u7d22\u5f15 Pending \u72c0\u614b\uff09\nCREATE NONCLUSTERED INDEX IX_Orders_Status_Pending\nON dbo.Orders (Status)\nINCLUDE (OrderID, ProductID, OrderQty, UnitPrice)\nWHERE Status = 'Pending';\n\n-- \u5efa\u8b70 2\uff1aInventory.ProductID\uff08\u82e5\u975e Clustered Key\uff09\nCREATE NONCLUSTERED INDEX IX_Inventory_ProductID\nON dbo.Inventory (ProductID)\nINCLUDE (QuantityOnHand);\n\n-- \u5efa\u8b70 3\uff1aSales.OrderID\uff08\u82e5\u975e Clustered Key\uff09\nCREATE NONCLUSTERED INDEX IX_Sales_OrderID\nON dbo.Sales (OrderID)\nINCLUDE (TotalAmount);\n```\n\n---\n\n### SQL \u5beb\u6cd5\u6539\u5584\n\n**\u6539\u5beb\u91cd\u9ede\uff1a\u56fa\u5b9a\u9396\u5b9a\u9806\u5e8f + \u6d88\u9664\u91cd\u8907\u6383\u63cf**\n\n```sql\nCREATE PROCEDURE usp_UpdateInventoryAndSales\nAS\nBEGIN\n    DECLARE @ProcessedOrders TABLE (\n        OrderID     INT,\n        ProductID   INT,\n        OrderQty    INT,\n        UnitPrice   DECIMAL(18,2)\n    );\n\n    BEGIN TRANSACTION\n\n    -- \u6b65\u9a5f 1\uff1a\u5148\u66f4\u65b0 Orders\uff0c\u56fa\u5b9a\u9396\u5b9a\u9806\u5e8f\u5f9e Orders \u958b\u59cb\n    UPDATE Orders\n    SET Status = 'Processed', ProcessedDate = GETDATE()\n    OUTPUT deleted.OrderID, deleted.ProductID, deleted.OrderQty, deleted.UnitPrice\n    INTO @ProcessedOrders\n    WHERE Status = 'Pending';\n\n    -- \u6b65\u9a5f 2\uff1a\u66f4\u65b0 Inventory\uff08\u5f59\u7e3d\u540c ProductID \u7684\u591a\u7b46\u8a02\u55ae\uff09\n    UPDATE i\n    SET QuantityOnHand = QuantityOnHand - agg.TotalQty\n    FROM Inventory i\n    INNER JOIN (\n        SELECT ProductID, SUM(OrderQty) AS TotalQty\n        FROM @ProcessedOrders\n        GROUP BY ProductID\n    ) agg ON i.ProductID = agg.ProductID;\n\n    -- \u6b65\u9a5f 3\uff1a\u66f4\u65b0 Sales\n    UPDATE s\n    SET TotalAmount = TotalAmount + (po.OrderQty * po.UnitPrice)\n    FROM Sales s\n    INNER JOIN @ProcessedOrders po ON s.OrderID = po.OrderID;\n\n    COMMIT TRANSACTION\nEND\n```\n\n| \u554f\u984c | \u6539\u6cd5 | \u6548\u679c |\n|------|------|------|\n| \u9396\u5b9a\u9806\u5e8f\u4e0d\u4e00\u81f4 | \u56fa\u5b9a\u5f9e Orders \u958b\u59cb | \u6d88\u9664\u8207\u5176\u4ed6\u67e5\u8a62\u7684\u5faa\u74b0\u7b49\u5f85 |\n| Orders \u88ab\u6383\u63cf\u4e09\u6b21 | OUTPUT \u4e00\u6b21\u62ff\u5230\u6240\u6709\u8cc7\u6599 | Orders \u53ea\u5b58\u53d6\u4e00\u6b21 |\n| Inventory \u8a08\u7b97\u932f\u8aa4 | \u52a0 GROUP BY + SUM | \u6b63\u78ba\u6263\u9664\u6240\u6709 Pending \u6578\u91cf |\n\n---\n\n### \u5efa\u8b70\u512a\u5148\u9806\u5e8f\n\n1. **\u7acb\u5373\u8655\u7406\uff1a** \u64f7\u53d6 Deadlock Graph XML \u78ba\u8a8d\u6b7b\u7d50\u96d9\u65b9\uff1b\u5efa\u7acb Orders.Status Filtered Index\n2. **\u8fd1\u671f\u898f\u5283\uff1a** \u63a1\u7528\u6539\u5beb\u7248\u672c\uff0c\u56fa\u5b9a Orders \u2192 Inventory \u2192 Sales \u9396\u5b9a\u9806\u5e8f\n3. **\u6709\u6642\u9593\u518d\u505a\uff1a** SP \u547d\u540d\u5f9e `sp_` \u6539\u70ba `usp_`\uff1b\u8a55\u4f30\u555f\u7528 RCSI\n"}], "grading": {"expectations": [{"text": "Report contains a severity summary table with columns for severity level, problem description, and category", "passed": true, "evidence": "Has \u6458\u8981\uff1a\u4e3b\u8981\u554f\u984c table with \u56b4\u91cd\u5ea6/\u554f\u984c/\u985e\u5225 columns listing 3 high-severity and 2 lower items"}, {"text": "Report identifies that concurrent sessions acquiring locks on tables in different orders causes circular wait / deadlock", "passed": true, "evidence": "Explicitly describes Inventory\u2192Sales\u2192Orders lock order and shows Session A/B circular wait scenario"}, {"text": "Report identifies that the transaction spans multiple UPDATE operations keeping locks held too long", "passed": true, "evidence": "Lists 'Transaction \u7bc4\u570d\u904e\u5927\uff0c\u4e09\u6b21 UPDATE \u5168\u7a0b\u6301\u9396' as high severity item in summary table"}, {"text": "Report provides at least one specific CREATE INDEX recommendation", "passed": true, "evidence": "Provides 3 CREATE INDEX statements including a Filtered Index on Orders.Status"}, {"text": "Report provides an actionable fix \u2014 either a rewritten SP or specific code changes, not just problem descriptions", "passed": true, "evidence": "Provides complete rewritten SP using OUTPUT clause and Table Variable with explanation of each improvement"}, {"text": "Report explicitly states what information was provided and what is missing (SP code, DDL, Deadlock Graph, Execution Plan)", "passed": true, "evidence": "Header: '\u5df2\u63d0\u4f9b\u8cc7\u8a0a\uff1aSP \u7a0b\u5f0f\u78bc \u2713 / DDL \u2717 / Deadlock Graph \u2717 / \u57f7\u884c\u8a08\u756b \u2717'"}, {"text": "Report distinguishes between confirmed issues and inferred/speculative ones", "passed": true, "evidence": "Uses \uff08\u63a8\u6e2c\uff09 label for Index suggestions since no DDL; notes Deadlock Graph needed to confirm deadlock pattern"}], "summary": {"passed": 7, "failed": 0, "total": 7, "pass_rate": 1.0}}}, {"id": "eval-1-deadlock-sp-without_skill", "prompt": "SP with multiple table updates in single transaction causing deadlocks under concurrent access", "eval_id": 1, "outputs": [{"name": "report.md", "type": "text", "content": "# sp_UpdateInventoryAndSales Deadlock \u5206\u6790\u5831\u544a\n\n**\u5206\u6790\u65e5\u671f\uff1a** 2026-05-25\n**\u76ee\u6a19 SP\uff1a** `sp_UpdateInventoryAndSales`\n**\u554f\u984c\u63cf\u8ff0\uff1a** \u6bcf\u65e5\u767d\u5929\u5c16\u5cf0\u6642\u6bb5\u767c\u751f 2-3 \u6b21 Deadlock\n\n---\n\n## \u4e00\u3001\u554f\u984c\u6458\u8981\n\n1. **\u8cc7\u6599\u8868\u66f4\u65b0\u9806\u5e8f\u4e0d\u4e00\u81f4** \u2014 \u4e0d\u540c\u57f7\u884c\u7dd2\u53ef\u80fd\u4ee5\u4e0d\u540c\u9806\u5e8f\u9396\u5b9a\u8cc7\u6e90\n2. **Transaction \u7bc4\u570d\u904e\u5927** \u2014 \u9396\u6301\u6709\u6642\u9593\u904e\u9577\n3. **WHERE \u689d\u4ef6\u908f\u8f2f\u932f\u8aa4** \u2014 \u7b2c\u4e09\u500b UPDATE \u5b58\u5728 Bug\uff08`Status = 'Processed'` \u61c9\u70ba `'Pending'`\uff09\n4. **\u7f3a\u4e4f\u9069\u7576\u7d22\u5f15** \u2014 \u5168\u8868\u6383\u63cf\u52a0\u5287\u9396\u7af6\u722d\n5. **\u672a\u6307\u5b9a\u9694\u96e2\u5c64\u7d1a** \u2014 \u4f7f\u7528\u9810\u8a2d READ COMMITTED\uff0c\u6613\u7522\u751f\u9396\u963b\u585e\n\n---\n\n## \u4e8c\u3001Deadlock \u6839\u672c\u539f\u56e0\u5206\u6790\n\n### \u8cc7\u6e90\u9396\u5b9a\u9806\u5e8f\u554f\u984c\uff08\u4e3b\u8981\u6210\u56e0\uff09\n\n```\n\u9023\u7dda A: \u9396\u5b9a Inventory \u2192 \u6e96\u5099\u9396\u5b9a Sales\n\u9023\u7dda B: \u9396\u5b9a Sales     \u2192 \u6e96\u5099\u9396\u5b9a Inventory\n\u2192 DEADLOCK \u767c\u751f\uff01\n```\n\n### Orders \u662f\u9396\u5b9a\u4e2d\u5fc3\u9ede\n\n\u4e09\u500b UPDATE \u90fd JOIN \u4e86 `Orders` \u4e26\u7be9\u9078 `Status = 'Pending'`\uff0c\u591a\u500b\u9023\u7dda\u540c\u6642\u8b80\u5beb\u76f8\u540c\u7684 Pending \u8a02\u55ae\uff0c\u9396\u7af6\u722d\u6975\u70ba\u6fc0\u70c8\u3002\n\n---\n\n## \u4e09\u3001\u7a0b\u5f0f\u78bc Bug\n\n\u7b2c\u4e09\u500b UPDATE \u7684 WHERE \u689d\u4ef6\u932f\u8aa4\uff1a\n```sql\n-- \u539f\u59cb\uff08\u6709 Bug\uff09\nWHERE Status = 'Processed'   -- \u2190 \u6c38\u9060\u4e0d\u6703\u66f4\u65b0\u4efb\u4f55\u8cc7\u6599\n\n-- \u61c9\u6539\u70ba\nWHERE Status = 'Pending'\n```\n\n---\n\n## \u56db\u3001\u6548\u80fd\u74f6\u9838\n\n- \u82e5 `Orders.Status` \u7121\u7d22\u5f15 \u2192 Orders \u5168\u8868\u6383\u63cf\n- Transaction \u6301\u6709\u9396\u6642\u9593\u904e\u9577\uff0c\u591a\u9023\u7dda\u7af6\u722d\u6fc0\u70c8\n- \u7f3a\u5c11\u932f\u8aa4\u8655\u7406\uff08\u7121 TRY/CATCH\uff09\n\n---\n\n## \u4e94\u3001\u7d22\u5f15\u5efa\u8b70\n\n```sql\nCREATE INDEX IX_Orders_Status\nON Orders (Status)\nINCLUDE (ProductID, OrderID, OrderQty, UnitPrice);\n\nCREATE INDEX IX_Inventory_ProductID ON Inventory (ProductID);\nCREATE INDEX IX_Sales_OrderID ON Sales (OrderID);\n```\n\n---\n\n## \u516d\u3001\u4fee\u6b63\u7248 SP\n\n```sql\nCREATE PROCEDURE sp_UpdateInventoryAndSales\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    DECLARE @PendingOrders TABLE (\n        OrderID   INT,\n        ProductID INT,\n        OrderQty  INT,\n        UnitPrice DECIMAL(18,2)\n    );\n\n    INSERT INTO @PendingOrders (OrderID, ProductID, OrderQty, UnitPrice)\n    SELECT OrderID, ProductID, OrderQty, UnitPrice\n    FROM Orders WITH (UPDLOCK, ROWLOCK)\n    WHERE Status = 'Pending';\n\n    IF NOT EXISTS (SELECT 1 FROM @PendingOrders) RETURN;\n\n    BEGIN TRANSACTION;\n    BEGIN TRY\n        UPDATE i\n        SET i.QuantityOnHand = i.QuantityOnHand - po.OrderQty\n        FROM Inventory i WITH (ROWLOCK)\n        INNER JOIN @PendingOrders po ON i.ProductID = po.ProductID;\n\n        UPDATE s\n        SET s.TotalAmount = s.TotalAmount + (po.OrderQty * po.UnitPrice)\n        FROM Sales s WITH (ROWLOCK)\n        INNER JOIN @PendingOrders po ON s.OrderID = po.OrderID;\n\n        UPDATE Orders\n        SET Status = 'Processed', ProcessedDate = GETDATE()\n        WHERE Status = 'Pending'\n          AND OrderID IN (SELECT OrderID FROM @PendingOrders);\n\n        COMMIT TRANSACTION;\n    END TRY\n    BEGIN CATCH\n        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;\n        THROW;\n    END CATCH;\nEND\n```\n\n---\n\n## \u4e03\u3001\u554f\u984c\u512a\u5148\u9806\u5e8f\n\n| \u512a\u5148\u7d1a | \u554f\u984c | \u5efa\u8b70\u884c\u52d5 |\n|--------|------|---------|\n| **P0\uff08\u7acb\u5373\uff09** | `WHERE Status = 'Processed'` Bug | \u7acb\u5373\u4fee\u6b63\u70ba `'Pending'` |\n| **P0\uff08\u7acb\u5373\uff09** | Deadlock\uff08\u9396\u5b9a\u9806\u5e8f\uff09 | \u4f7f\u7528 Table Variable \u62c6\u5206\u8b80\u5beb |\n| **P1\uff08\u672c\u9031\uff09** | \u7f3a\u5c11 `Orders.Status` \u7d22\u5f15 | \u5efa\u7acb covering index |\n| **P1\uff08\u672c\u9031\uff09** | \u7f3a\u5c11\u932f\u8aa4\u8655\u7406 | \u52a0\u4e0a TRY/CATCH + ROLLBACK |\n| **P2\uff08\u672c\u6708\uff09** | \u61c9\u7528\u5c64 Retry \u908f\u8f2f | Retry with exponential backoff |\n"}], "grading": {"expectations": [{"text": "Report contains a severity summary table with columns for severity level, problem description, and category", "passed": true, "evidence": "Has '\u554f\u984c\u512a\u5148\u9806\u5e8f\u7e3d\u7d50' table at end with P0/P1/P2 priority levels"}, {"text": "Report identifies that concurrent sessions acquiring locks on tables in different orders causes circular wait / deadlock", "passed": true, "evidence": "Shows \u9023\u7ddaA/\u9023\u7ddaB circular wait diagram with T1-T4 timeline"}, {"text": "Report identifies that the transaction spans multiple UPDATE operations keeping locks held too long", "passed": true, "evidence": "States 'Transaction \u6301\u6709\u9396\u6642\u9593\u904e\u9577' in performance section"}, {"text": "Report provides at least one specific CREATE INDEX recommendation", "passed": true, "evidence": "Provides 3 CREATE INDEX statements for Orders, Inventory, and Sales"}, {"text": "Report provides an actionable fix \u2014 either a rewritten SP or specific code changes, not just problem descriptions", "passed": true, "evidence": "Provides complete rewritten SP using Table Variable with UPDLOCK hints"}, {"text": "Report explicitly states what information was provided and what is missing (SP code, DDL, Deadlock Graph, Execution Plan)", "passed": false, "evidence": "No section indicating what was provided vs missing information"}, {"text": "Report distinguishes between confirmed issues and inferred/speculative ones", "passed": false, "evidence": "All findings stated with equal confidence; no speculation labels used"}], "summary": {"passed": 5, "failed": 2, "total": 7, "pass_rate": 0.714}}}, {"id": "eval-2-cost-update-cursor-with_skill", "prompt": "Cost update SP using CURSOR with per-row transactions causing slow performance and deadlocks on 50k records", "eval_id": 2, "outputs": [{"name": "report.md", "type": "text", "content": "# SQL Server \u6548\u80fd\u5065\u8a3a\u5831\u544a\n\n**\u5206\u6790\u5c0d\u8c61\uff1a** `sp_UpdateProductCost`\n**\u5206\u6790\u65e5\u671f\uff1a** 2026-05-25\n**\u5df2\u63d0\u4f9b\u8cc7\u8a0a\uff1a** SP \u7a0b\u5f0f\u78bc \u2713 / DDL \u2717 / Deadlock Graph \u2717 / \u57f7\u884c\u8a08\u756b \u2717\n\n---\n\n## \u6458\u8981\uff1a\u4e3b\u8981\u554f\u984c\n\n| \u56b4\u91cd\u5ea6 | \u554f\u984c | \u985e\u5225 |\n|--------|------|------|\n| \u9ad8 | CURSOR \u9010\u884c\u8655\u7406 5 \u842c\u7b46\uff0c\u6bcf\u884c\u4e00\u6b21 SELECT + UPDATE + INSERT\uff0c\u7e3d\u8a08 15 \u842c\u6b21\u55ae\u7b46\u64cd\u4f5c | \u6548\u80fd\u74f6\u9838 |\n| \u9ad8 | \u6bcf\u4e00\u884c\u4e00\u500b BEGIN TRANSACTION / COMMIT\uff0c\u88fd\u9020 5 \u842c\u6b21\u4ea4\u6613\u63d0\u4ea4\uff0c\u64f4\u5927\u6b7b\u7d50\u8996\u7a97 | \u6b7b\u7d50\u98a8\u96aa |\n| \u9ad8 | CURSOR \u5167\u7684 SELECT @OldCost \u672a\u52a0 UPDLOCK\uff0c\u5148\u8b80\u5f8c\u5beb\u7684\u9396\u5347\u7d1a\u662f\u6b7b\u7d50\u76f4\u63a5\u6210\u56e0 | \u6b7b\u7d50\u98a8\u96aa |\n| \u4e2d | `PurchaseOrderDetail` \u7f3a\u5c11\u8986\u84cb `ReceiveDate + Status` \u7684 Index\uff08\u63a8\u6e2c\uff09 | Index |\n| \u4f4e | CURSOR \u672a\u6307\u5b9a `LOCAL FAST_FORWARD`\uff0c\u9810\u8a2d DYNAMIC \u6a21\u5f0f\u8017\u8cbb\u984d\u5916\u8cc7\u6e90 | \u5beb\u6cd5 |\n\n---\n\n## \u6b7b\u7d50\u98a8\u96aa\u5206\u6790\n\n### \u554f\u984c 1\uff1a\u5148\u8b80\u5f8c\u5beb\u9396\u5347\u7d1a\uff08\u78ba\u8a8d\uff09\n\n```sql\nBEGIN TRANSACTION\n    -- S Lock\uff1a\u8b80\u53d6\u820a\u6210\u672c\n    SELECT @OldCost = StandardCost FROM Products WHERE ProductID = @ProductID\n    -- \u5617\u8a66\u5347\u7d1a\u70ba X Lock\n    UPDATE Products SET StandardCost = @NewCost WHERE ProductID = @ProductID\nCOMMIT\n```\n\nSession A \u62ff S Lock \u8b80\u5b8c\uff0c\u6e96\u5099\u5347\u70ba X Lock\uff1bSession B\uff08\u7dda\u4e0a\u67e5\u8a62\uff09\u540c\u6642\u62ff\u540c\u4e00\u884c\u7684 S Lock \u2192 \u4e92\u7b49\u6b7b\u7d50\u3002CURSOR \u8b93\u9019\u500b\u885d\u7a81\u5728 5 \u842c\u884c\u4e2d\u53cd\u8986\u767c\u751f\u3002\n\n### \u554f\u984c 2\uff1a\u6bcf\u884c\u4e00\u500b Transaction\uff08\u78ba\u8a8d\uff09\n\n5 \u842c\u6b21 log flush\u3002\u4e2d\u9014\u6b7b\u7d50\u5931\u6557\u6642\uff0c\u5df2 COMMIT \u7684\u5e7e\u5343\u7b46\u7121\u6cd5\u56de\u6efe\uff0c\u8cc7\u6599\u4e00\u81f4\u6027\u53d7\u640d\u3002\n\n---\n\n## \u67e5\u8a62\u6548\u80fd\u74f6\u9838\n\n- CURSOR \u9010\u884c\uff1a5 \u842c\u7b46 \u00d7 5 \u500b\u64cd\u4f5c = 25 \u842c\u6b21\u500b\u5225\u64cd\u4f5c\uff0c10 \u5206\u9418\u4ee5\u4e0a\u5b8c\u5168\u7b26\u5408\u9810\u671f\n- CURSOR \u672a\u4f7f\u7528 `LOCAL FAST_FORWARD`\uff0c\u9810\u8a2d DYNAMIC \u6a21\u5f0f\u8017\u8cbb\u984d\u5916 tempdb \u8cc7\u6e90\n- \u4f86\u6e90\u67e5\u8a62\u53ef\u80fd\u7f3a\u5c11 Covering Index\uff08\u63a8\u6e2c\uff0c\u9700 DDL \u78ba\u8a8d\uff09\n\n---\n\n## Index \u5efa\u8b70\n\n```sql\n-- PurchaseOrderDetail\uff1a\u8986\u84cb\u4f86\u6e90\u67e5\u8a62\nCREATE NONCLUSTERED INDEX IX_PurchaseOrderDetail_ReceiveDate_Status\nON dbo.PurchaseOrderDetail (ReceiveDate, Status)\nINCLUDE (ProductID, AvgPurchaseCost);\n```\n\n---\n\n## SQL \u5beb\u6cd5\u6539\u5584\n\n### CURSOR \u2192 SET-BASED\uff08\u6838\u5fc3\u6539\u5584\uff09\n\n```sql\nCREATE PROCEDURE sp_UpdateProductCost\nAS\nBEGIN\n    SET NOCOUNT ON;\n    DECLARE @UpdateTime DATETIME2 = GETDATE();\n\n    UPDATE p\n    SET\n        p.StandardCost = pod.AvgPurchaseCost,\n        p.LastUpdated  = @UpdateTime\n    OUTPUT\n        inserted.ProductID,\n        deleted.StandardCost   AS OldCost,\n        inserted.StandardCost  AS NewCost,\n        @UpdateTime            AS UpdateDate,\n        SYSTEM_USER            AS UpdatedBy\n    INTO dbo.CostHistory (ProductID, OldCost, NewCost, UpdateDate, UpdatedBy)\n    FROM dbo.Products p\n    INNER JOIN dbo.PurchaseOrderDetail pod WITH (UPDLOCK, ROWLOCK)\n        ON pod.ProductID = p.ProductID\n    WHERE pod.ReceiveDate >= DATEADD(MONTH, -3, @UpdateTime)\n      AND pod.Status = 'Received';\nEND\n```\n\n| \u9762\u5411 | CURSOR \u7248\u672c | SET-BASED \u7248\u672c |\n|------|------------|---------------|\n| \u64cd\u4f5c\u6b21\u6578 | 25 \u842c\u6b21 | 1 \u6b21 UPDATE + OUTPUT |\n| Transaction \u6578 | 5 \u842c\u500b | 1 \u500b\uff08\u6574\u6279\u539f\u5b50\u6027\uff09 |\n| \u6b7b\u7d50\u98a8\u96aa | \u6bcf\u884c\u5347\u7d1a\u9396\u885d\u7a81 | UPDLOCK \u6d88\u9664\u5347\u7d1a\u885d\u7a81 |\n| \u57f7\u884c\u6642\u9593 | 10+ \u5206\u9418 | 10\u201360 \u79d2\uff08\u4f9d Index\uff09 |\n\n---\n\n## \u5efa\u8b70\u512a\u5148\u9806\u5e8f\n\n1. **\u7acb\u5373\u8655\u7406\uff1a** \u6539\u6210 SET-BASED \u7248\u672c\uff08\u540c\u6642\u89e3\u6c7a\u6548\u80fd\u3001\u6b7b\u7d50\u3001\u8cc7\u6599\u4e00\u81f4\u6027\uff09\n2. **\u8fd1\u671f\u898f\u5283\uff1a** \u5efa\u7acb PurchaseOrderDetail Composite Index\uff1b\u52a0 TRY...CATCH\n3. **\u6709\u6642\u9593\u518d\u505a\uff1a** \u8a55\u4f30 RCSI\uff1b\u8003\u616e\u5206\u6279\u7248\u672c\uff08\u82e5\u8cc7\u6599\u91cf\u6301\u7e8c\u6210\u9577\uff09\n"}], "grading": {"expectations": [{"text": "Report identifies CURSOR row-by-row processing as the primary performance bottleneck", "passed": true, "evidence": "First high-severity item: 'CURSOR \u9010\u884c\u8655\u7406 5 \u842c\u7b46\uff0c\u6bcf\u884c\u4e00\u6b21 SELECT + UPDATE + INSERT\uff0c\u7e3d\u8a08 15 \u842c\u6b21\u55ae\u7b46\u64cd\u4f5c'"}, {"text": "Report identifies per-row BEGIN TRANSACTION / COMMIT as a deadlock risk and performance issue", "passed": true, "evidence": "Second high-severity item explicitly covers per-row Transaction as deadlock risk"}, {"text": "Report provides a complete SET-BASED rewrite that replaces the CURSOR", "passed": true, "evidence": "Provides complete SET-BASED rewrite using UPDATE...OUTPUT INTO CostHistory pattern"}, {"text": "Report contains a severity summary table", "passed": true, "evidence": "Has \u6458\u8981\uff1a\u4e3b\u8981\u554f\u984c table with 7 items across \u56b4\u91cd\u5ea6/\u554f\u984c/\u985e\u5225 columns"}, {"text": "Report provides at least one specific index recommendation for PurchaseOrderDetail", "passed": true, "evidence": "Provides CREATE NONCLUSTERED INDEX IX_PurchaseOrderDetail_ReceiveDate_Status with INCLUDE"}, {"text": "Report explains the deadlock mechanism \u2014 specifically how the S Lock to X Lock upgrade inside the CURSOR causes conflicts with concurrent queries", "passed": true, "evidence": "\u554f\u984c 1 shows S Lock \u2192 X Lock upgrade deadlock pattern explicitly with Session A/B scenario"}], "summary": {"passed": 6, "failed": 0, "total": 6, "pass_rate": 1.0}}}, {"id": "eval-2-cost-update-cursor-without_skill", "prompt": "Cost update SP using CURSOR with per-row transactions causing slow performance and deadlocks on 50k records", "eval_id": 2, "outputs": [{"name": "report.md", "type": "text", "content": "# sp_UpdateProductCost \u9810\u5b58\u7a0b\u5f0f\u5065\u8a3a\u5831\u544a\n\n**\u5206\u6790\u65e5\u671f\uff1a** 2026-05-25\n**\u76ee\u6a19\u7a0b\u5f0f\uff1a** `sp_UpdateProductCost`\n**\u554f\u984c\uff1a** 5 \u842c\u7b46\u8cc7\u6599\u9700\u8d85\u904e 10 \u5206\u9418\uff0c\u4e14\u5e38\u88ab\u7dda\u4e0a\u67e5\u8a62\u9396\u6b7b\n\n---\n\n## \u4e00\u3001\u554f\u984c\u7e3d\u89bd\n\n| # | \u554f\u984c | \u56b4\u91cd\u7a0b\u5ea6 |\n|---|------|----------|\n| 1 | \u9010\u884c CURSOR \u8ff4\u5708\u8655\u7406 5 \u842c\u7b46 | \u6975\u9ad8 |\n| 2 | \u6bcf\u7b46\u8cc7\u6599\u958b\u4e00\u6b21 TRANSACTION | \u6975\u9ad8 |\n| 3 | CURSOR \u5167 SELECT + UPDATE \u7522\u751f\u9396\u7af6\u722d | \u9ad8 |\n| 4 | PurchaseOrderDetail \u67e5\u8a62\u7f3a\u4e4f covering index | \u9ad8 |\n| 5 | \u7121\u932f\u8aa4\u8655\u7406\uff08TRY/CATCH\uff09 | \u9ad8 |\n\n---\n\n## \u4e8c\u3001\u6839\u672c\u539f\u56e0\u5206\u6790\n\n### 2.1 CURSOR \u9010\u5217\u8655\u7406\n\n5 \u842c\u7b46 = 5 \u842c\u6b21 SELECT + 5 \u842c\u6b21 UPDATE + 5 \u842c\u6b21 INSERT\u3002\u6bcf\u7b46\u5e73\u5747\u7d04 12ms\uff0c\u5e7e\u4e4e\u5168\u662f context switch \u8207\u9396\u5b9a\u958b\u92b7\u3002\n\n### 2.2 Micro-Transaction \u53cd\u6a21\u5f0f\n\n\u6bcf\u6b21 COMMIT \u90fd\u8981\u7b49\u5f85 transaction log \u5beb\u5165\u78c1\u789f\uff08log flush\uff09\u30025 \u842c\u6b21 log flush \u662f I/O \u74f6\u9838\u4e3b\u56e0\uff0c`WRITELOG` wait type \u6703\u98c6\u9ad8\u3002\n\n### 2.3 Deadlock \u6210\u56e0\n\n```\nT1 (sp_UpdateProductCost):  S Lock(Products.P001) \u2192 \u5347\u7d1a X Lock \u2192 \u7b49\u5f85 CostHistory\nT2 (\u7dda\u4e0a\u67e5\u8a62):               S Lock(CostHistory)   \u2192 \u7b49\u5f85 Products.P001 \u7684 S Lock\n\u2192 \u5faa\u74b0\u7b49\u5f85 \u2192 DEADLOCK\n```\n\n---\n\n## \u4e09\u3001Index \u5efa\u8b70\n\n```sql\nCREATE INDEX IX_PurchaseOrderDetail_Status_ReceiveDate\nON PurchaseOrderDetail (Status, ReceiveDate)\nINCLUDE (ProductID, AvgPurchaseCost);\n```\n\n---\n\n## \u56db\u3001\u6539\u5beb\u7248\u672c\uff08\u96c6\u5408\u5f0f\uff09\n\n```sql\nCREATE PROCEDURE sp_UpdateProductCost_v2\nAS\nBEGIN\n    SET NOCOUNT ON;\n    DECLARE @ExecutionTime DATETIME2(3) = SYSDATETIME();\n\n    BEGIN TRY\n        BEGIN TRANSACTION;\n\n        WITH LatestCost AS (\n            SELECT ProductID, AvgPurchaseCost,\n                   ROW_NUMBER() OVER (PARTITION BY ProductID ORDER BY ReceiveDate DESC) AS rn\n            FROM PurchaseOrderDetail\n            WHERE ReceiveDate >= DATEADD(MONTH, -3, GETDATE()) AND Status = 'Received'\n        ),\n        NewCosts AS (SELECT ProductID, AvgPurchaseCost AS NewCost FROM LatestCost WHERE rn = 1)\n\n        INSERT INTO CostHistory (ProductID, OldCost, NewCost, UpdateDate, UpdatedBy)\n        SELECT p.ProductID, p.StandardCost, nc.NewCost, @ExecutionTime, SYSTEM_USER\n        FROM Products p INNER JOIN NewCosts nc ON nc.ProductID = p.ProductID\n        WHERE p.StandardCost <> nc.NewCost;\n\n        UPDATE p SET p.StandardCost = nc.NewCost, p.LastUpdated = @ExecutionTime\n        FROM Products p INNER JOIN NewCosts nc ON nc.ProductID = p.ProductID\n        WHERE p.StandardCost <> nc.NewCost;\n\n        COMMIT TRANSACTION;\n    END TRY\n    BEGIN CATCH\n        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;\n        THROW;\n    END CATCH;\nEND;\n```\n\n---\n\n## \u4e94\u3001\u6548\u80fd\u9810\u4f30\n\n| \u6307\u6a19 | \u6539\u524d | \u6539\u5f8c | \u6539\u5584\u5e45\u5ea6 |\n|------|------|------|----------|\n| \u57f7\u884c\u6642\u9593 | > 10 \u5206\u9418 | 10\u201330 \u79d2 | ~95% |\n| Transaction \u6b21\u6578 | 50,000 | 1 | ~99.99% |\n| Deadlock \u6a5f\u7387 | \u9ad8 | \u6975\u4f4e | \u5927\u5e45\u6539\u5584 |\n"}], "grading": {"expectations": [{"text": "Report identifies CURSOR row-by-row processing as the primary performance bottleneck", "passed": true, "evidence": "First item in problem summary: '\u9010\u884c CURSOR \u8ff4\u5708\u8655\u7406 5 \u842c\u7b46' rated \u6975\u9ad8; section 2.1 explains row-by-row as slow-by-slow"}, {"text": "Report identifies per-row BEGIN TRANSACTION / COMMIT as a deadlock risk and performance issue", "passed": true, "evidence": "Section 2.2 'Micro-Transaction \u53cd\u6a21\u5f0f' explains 5\u842c\u6b21 log flush"}, {"text": "Report provides a complete SET-BASED rewrite that replaces the CURSOR", "passed": true, "evidence": "\u65b9\u6848 A provides complete SET-BASED rewrite; \u65b9\u6848 B provides batch processing alternative"}, {"text": "Report contains a severity summary table", "passed": true, "evidence": "Has '\u554f\u984c\u7e3d\u89bd' table with #/\u554f\u984c/\u985e\u5225/\u56b4\u91cd\u7a0b\u5ea6 at the top"}, {"text": "Report provides at least one specific index recommendation for PurchaseOrderDetail", "passed": true, "evidence": "Provides CREATE INDEX IX_PurchaseOrderDetail_Status_ReceiveDate with INCLUDE clause"}, {"text": "Report explains the deadlock mechanism \u2014 specifically how the S Lock to X Lock upgrade inside the CURSOR causes conflicts with concurrent queries", "passed": true, "evidence": "Section 2.3 shows T1/T2 deadlock scenario with S Lock \u2192 X Lock upgrade pattern"}], "summary": {"passed": 6, "failed": 0, "total": 6, "pass_rate": 1.0}}}, {"id": "eval-3-sales-report-convert-with_skill", "prompt": "Sales report SP using CONVERT on date columns causing index bypass and correlated subquery performance issues on 500k records", "eval_id": 3, "outputs": [{"name": "report.md", "type": "text", "content": "# SQL Server \u6548\u80fd\u5065\u8a3a\u5831\u544a\n\n**\u5206\u6790\u5c0d\u8c61\uff1a** `sp_GetSalesReport`\n**\u5206\u6790\u65e5\u671f\uff1a** 2026-05-25\n**\u5df2\u63d0\u4f9b\u8cc7\u8a0a\uff1a** SP \u7a0b\u5f0f\u78bc \u2713 / DDL \u2717 / Deadlock Graph \u2717 / \u57f7\u884c\u8a08\u756b \u2717\n\n---\n\n## \u6458\u8981\uff1a\u4e3b\u8981\u554f\u984c\n\n| \u56b4\u91cd\u5ea6 | \u554f\u984c | \u985e\u5225 |\n|--------|------|------|\n| \u9ad8 | `CONVERT(VARCHAR, o.OrderDate, 111)` \u5305\u4f4f WHERE \u6b04\u4f4d\uff0cOrderDate \u4e0a\u7684 Index \u5b8c\u5168\u5931\u6548 | \u6548\u80fd\u74f6\u9838 |\n| \u9ad8 | \u76f8\u95dc\u5b50\u67e5\u8a62\u5c0d OrderReturns \u6bcf\u500b Customer \u5404\u57f7\u884c\u4e00\u6b21\uff0c\u4e14 ReturnDate \u4e5f\u88ab CONVERT \u5305\u4f4f | \u6548\u80fd\u74f6\u9838 |\n| \u4e2d | \u53c3\u6578\u578b\u5225 `VARCHAR(20)` \u63a5\u6536\u65e5\u671f\uff0c\u5b58\u5728\u96b1\u6027\u578b\u5225\u8f49\u63db\u98a8\u96aa | \u5beb\u6cd5 |\n| \u4e2d | \u5b50\u67e5\u8a62\u7684 `ReturnDate` \u53ea\u7be9 `>= @StartDate`\uff0c\u7f3a\u5c11\u4e0a\u9650\uff0c\u7d71\u8a08\u5340\u9593\u908f\u8f2f\u932f\u8aa4 | \u908f\u8f2f\u932f\u8aa4 |\n\n---\n\n## \u67e5\u8a62\u6548\u80fd\u74f6\u9838\n\n### \u554f\u984c 1\uff1aCONVERT \u5305\u4f4f OrderDate \u2014 Index \u5b8c\u5168\u5931\u6548\uff08\u9ad8\uff09\n\n```sql\n-- \u274c \u554f\u984c\u5beb\u6cd5\nWHERE CONVERT(VARCHAR, o.OrderDate, 111) >= @StartDate\n```\n\n\u5c0d\u6b04\u4f4d\u5957\u51fd\u5f0f\uff0cSQL Server \u5fc5\u9808\u5c0d\u6bcf\u4e00\u884c\u90fd\u8a08\u7b97\u4e00\u6b21 CONVERT \u5f8c\u624d\u6bd4\u5c0d\uff0cIndex \u5168\u90e8\u5931\u6548\uff0c50 \u842c\u7b46\u5168\u8868\u6383\u63cf\u3002**\u9019\u5c31\u662f\u52a0\u4e86 Index \u4e5f\u6c92\u7528\u7684\u6839\u672c\u539f\u56e0**\u3002\n\n### \u554f\u984c 2\uff1a\u76f8\u95dc\u5b50\u67e5\u8a62 \u00d7 CONVERT \u96d9\u91cd\u554f\u984c\uff08\u9ad8\uff09\n\n```sql\n(SELECT COUNT(*) FROM OrderReturns r\n WHERE CONVERT(VARCHAR, r.ReturnDate, 111) >= @StartDate AND r.CustomerID = c.CustomerID)\n```\n\n1. \u5c0d\u6bcf\u500b Customer \u5404\u57f7\u884c\u4e00\u6b21 \u2192 N \u500b\u5ba2\u6236 = N \u6b21\u6383\u63cf\n2. CONVERT \u8b93 ReturnDate Index \u4e5f\u5931\u6548 \u2192 \u6bcf\u6b21\u90fd\u662f\u5168\u8868\u6383\u63cf\n\n---\n\n## Index \u5efa\u8b70\n\n**\u91cd\u8981\u63d0\u9192\uff1aIndex \u5efa\u4e86\u4e0d\u5920\uff0c\u9084\u8981\u540c\u6642\u79fb\u9664 CONVERT \u624d\u6709\u6548\u679c\u3002**\n\n```sql\n-- Orders \u8868\nCREATE NONCLUSTERED INDEX IX_Orders_OrderDate\nON dbo.Orders (OrderDate) INCLUDE (CustomerID, OrderID);\n\n-- OrderReturns \u8868\uff08CustomerID \u7b49\u503c\u5728\u524d\uff0cReturnDate \u7bc4\u570d\u5728\u5f8c\uff09\nCREATE NONCLUSTERED INDEX IX_OrderReturns_Customer_ReturnDate\nON dbo.OrderReturns (CustomerID, ReturnDate);\n\n-- OrderDetails \u8868\nCREATE NONCLUSTERED INDEX IX_OrderDetails_OrderID\nON dbo.OrderDetails (OrderID) INCLUDE (Quantity, UnitPrice);\n```\n\n---\n\n## SQL \u5beb\u6cd5\u6539\u5584\n\n```sql\nCREATE PROCEDURE sp_GetSalesReport\n    @StartDate DATE,    -- \u6539\u6210 DATE \u578b\u5225\n    @EndDate   DATE\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    -- CTE \u9810\u5148\u5f59\u7e3d\u9000\u8ca8\u6578\uff0cOrderReturns \u53ea\u6383\u63cf\u4e00\u6b21\n    ;WITH ReturnSummary AS (\n        SELECT r.CustomerID, COUNT(*) AS ReturnCount\n        FROM OrderReturns r\n        WHERE r.ReturnDate >= @StartDate\n          AND r.ReturnDate <  DATEADD(DAY, 1, @EndDate)  -- \u88dc\u4e0a\u4e0a\u9650\n        GROUP BY r.CustomerID\n    )\n    SELECT\n        c.CustomerName,\n        SUM(od.Quantity * od.UnitPrice)  AS TotalSales,\n        COUNT(DISTINCT o.OrderID)        AS OrderCount,\n        ISNULL(rs.ReturnCount, 0)        AS ReturnCount\n    FROM Customers c\n    INNER JOIN Orders o\n        ON  c.CustomerID = o.CustomerID\n        AND o.OrderDate >= @StartDate                       -- \u76f4\u63a5\u6bd4\u5c0d\uff0cIndex \u53ef\u7528\n        AND o.OrderDate <  DATEADD(DAY, 1, @EndDate)\n    INNER JOIN OrderDetails od ON o.OrderID = od.OrderID\n    LEFT JOIN ReturnSummary rs ON c.CustomerID = rs.CustomerID\n    GROUP BY c.CustomerID, c.CustomerName, rs.ReturnCount\n    ORDER BY TotalSales DESC;\nEND\n```\n\n| \u6539\u52d5 | \u6548\u679c |\n|------|------|\n| \u79fb\u9664 CONVERT | Index Seek \u751f\u6548\uff0c50 \u842c\u7b46 \u2192 \u53ea\u8b80\u65e5\u671f\u7bc4\u570d |\n| CTE + LEFT JOIN \u53d6\u4ee3\u76f8\u95dc\u5b50\u67e5\u8a62 | N \u6b21\u6383\u63cf \u2192 1 \u6b21 |\n| DATE \u578b\u5225\u53c3\u6578 | \u6d88\u9664\u96b1\u6027\u8f49\u63db |\n| \u88dc\u4e0a ReturnDate \u4e0a\u9650 | \u4fee\u6b63\u908f\u8f2f\u932f\u8aa4 |\n\n---\n\n## \u5efa\u8b70\u512a\u5148\u9806\u5e8f\n\n1. **\u7acb\u5373\u8655\u7406\uff1a** \u79fb\u9664 CONVERT\uff1b\u76f8\u95dc\u5b50\u67e5\u8a62\u6539 CTE + LEFT JOIN\uff1b\u5efa\u7acb\u4e09\u500b Index\n2. **\u8fd1\u671f\u898f\u5283\uff1a** \u53c3\u6578\u578b\u5225\u5f9e VARCHAR \u6539 DATE\uff1b\u4fee\u6b63 ReturnCount \u5340\u9593\u908f\u8f2f\n3. **\u6709\u6642\u9593\u518d\u505a\uff1a** \u8a55\u4f30 RCSI\uff1b\u9ad8\u983b\u67e5\u8a62\u8003\u616e Indexed View \u9810\u5148\u5f59\u7e3d\n"}], "grading": {"expectations": [{"text": "Report identifies that CONVERT(VARCHAR, OrderDate, 111) wrapping the column in WHERE clause causes all indexes on OrderDate to be bypassed", "passed": true, "evidence": "\u554f\u984c 1 states: '\u5c0d\u6b04\u4f4d\u672c\u8eab\u5957\u51fd\u5f0f\uff0cSQL Server \u5fc5\u9808\u5c0d\u6bcf\u4e00\u884c\u90fd\u8a08\u7b97\u4e00\u6b21 CONVERT \u5f8c\u624d\u6bd4\u5c0d'"}, {"text": "Report explicitly explains why the indexes the user added are not helping \u2014 because the CONVERT function prevents index seeks", "passed": true, "evidence": "States '\u9019\u5c31\u662f\u52a0\u4e86 Index \u4e5f\u6c92\u7528\u7684\u6839\u672c\u539f\u56e0' and '\u91cd\u8981\u63d0\u9192\uff1aIndex \u5efa\u4e86\u4e0d\u5920\uff0c\u9084\u8981\u540c\u6642\u4fee\u6539 WHERE \u689d\u4ef6'"}, {"text": "Report identifies the correlated subquery for ReturnCount as a performance issue that executes once per customer row", "passed": true, "evidence": "\u554f\u984c 2 identifies: '\u76f8\u95dc\u5b50\u67e5\u8a62\u5c0d OrderReturns \u6bcf\u500b Customer \u5404\u57f7\u884c\u4e00\u6b21'"}, {"text": "Report provides correct date range syntax without CONVERT wrapping (direct comparison)", "passed": true, "evidence": "Rewritten SP uses 'o.OrderDate >= @StartDate AND o.OrderDate < DATEADD(DAY, 1, @EndDate)'"}, {"text": "Report provides a complete rewritten stored procedure", "passed": true, "evidence": "Provides complete CREATE PROCEDURE with CTE ReturnSummary and LEFT JOIN"}, {"text": "Report contains a severity summary table", "passed": true, "evidence": "Has \u6458\u8981\uff1a\u4e3b\u8981\u554f\u984c table with \u56b4\u91cd\u5ea6/\u554f\u984c/\u985e\u5225 at the top"}], "summary": {"passed": 6, "failed": 0, "total": 6, "pass_rate": 1.0}}}, {"id": "eval-3-sales-report-convert-without_skill", "prompt": "Sales report SP using CONVERT on date columns causing index bypass and correlated subquery performance issues on 500k records", "eval_id": 3, "outputs": [{"name": "report.md", "type": "text", "content": "# SQL Server \u9810\u5b58\u7a0b\u5e8f\u6548\u80fd\u5206\u6790\u5831\u544a\n\n**\u5206\u6790\u5c0d\u8c61\uff1a** `sp_GetSalesReport`\n**\u8cc7\u6599\u898f\u6a21\uff1a** \u7d04 50 \u842c\u7b46\u8a02\u55ae\n\n---\n\n## \u4e00\u3001\u554f\u984c\u6458\u8981\n\n\u5b58\u5728 **4 \u500b\u4e3b\u8981\u6548\u80fd\u74f6\u9838**\uff0c\u5176\u4e2d\u6700\u95dc\u9375\u7684\u662f `CONVERT(VARCHAR, ...)` \u51fd\u6578\u5c0e\u81f4\u6240\u6709\u52a0\u5728 `OrderDate` \u4e0a\u7684 Index **\u5b8c\u5168\u5931\u6548**\u3002\n\n---\n\n## \u4e8c\u3001\u6548\u80fd\u74f6\u9838\u8a73\u7d30\u5206\u6790\n\n### \u554f\u984c 1\uff1aWHERE \u689d\u4ef6\u5c0d\u7d22\u5f15\u6b04\u4f4d\u5957\u7528\u51fd\u6578 \u2014 Index \u5931\u6548\u7684\u6839\u672c\u539f\u56e0\n\n```sql\nWHERE CONVERT(VARCHAR, o.OrderDate, 111) >= @StartDate\n```\n\nSQL Server \u7684 B-Tree Index \u662f\u6309\u7167\u6b04\u4f4d\u539f\u59cb\u503c\u6392\u5e8f\u5132\u5b58\u7684\u3002\u7576\u5c0d\u6b04\u4f4d\u5957\u51fd\u5f0f\uff0cSQL Server \u7121\u6cd5\u5229\u7528 Index \u7684\u6392\u5e8f\u7d50\u69cb\u505a\u7bc4\u570d\u641c\u5c0b\uff0c\u5fc5\u9808\u628a 50 \u842c\u7b46\u8cc7\u6599\u5168\u90e8\u6488\u51fa\u4f86\u9010\u7b46\u8f49\u63db\u5f8c\u518d\u6bd4\u8f03\u3002**\u9019\u6b63\u662f\u4f60\u52a0\u4e86 Index \u537b\u6c92\u6709\u6539\u5584\u7684\u6839\u672c\u539f\u56e0\u3002**\n\n---\n\n### \u554f\u984c 2\uff1aSELECT \u4e2d\u7684 Correlated Subquery \u9010\u7b46\u57f7\u884c\n\n```sql\n(SELECT COUNT(*) FROM OrderReturns r\n WHERE CONVERT(VARCHAR, r.ReturnDate, 111) >= @StartDate AND r.CustomerID = c.CustomerID)\n```\n\n\u96d9\u91cd\u554f\u984c\uff1a\u5c0d\u6bcf\u500b\u5ba2\u6236\u57f7\u884c\u4e00\u6b21 + CONVERT \u8b93 ReturnDate Index \u4e5f\u5931\u6548 = \u6548\u80fd\u707d\u96e3\u3002\n\n---\n\n### \u554f\u984c 3\uff1a\u65e5\u671f\u53c3\u6578\u7528 VARCHAR \u5ba3\u544a\n\n`@StartDate VARCHAR(20)` \u2014 Query Optimizer \u7121\u6cd5\u63a8\u65b7\u65e5\u671f\u7bc4\u570d\u67e5\u8a62\uff0c\u4e14\u547c\u53eb\u7aef\u7121\u578b\u5225\u9a57\u8b49\u3002\n\n---\n\n### \u554f\u984c 4\uff1a\u7d50\u675f\u65e5\u671f\u908a\u754c\u8655\u7406\u4e0d\u5b89\u5168\n\n`<= @EndDate` \u82e5 OrderDate \u662f DATETIME \u578b\u5225\uff0c\u6703\u6f0f\u6389\u7576\u5929 23:59:59 \u7684\u8a02\u55ae\u3002\n\n---\n\n## \u4e09\u3001Index \u5efa\u8b70\n\n```sql\nCREATE INDEX IX_Orders_OrderDate_CustomerID\nON Orders (OrderDate, CustomerID) INCLUDE (OrderID);\n\nCREATE INDEX IX_OrderDetails_OrderID\nON OrderDetails (OrderID) INCLUDE (Quantity, UnitPrice);\n\nCREATE INDEX IX_OrderReturns_CustomerID_ReturnDate\nON OrderReturns (CustomerID, ReturnDate);\n```\n\n---\n\n## \u56db\u3001\u6539\u5beb\u5f8c\u7684\u9810\u5b58\u7a0b\u5e8f\n\n```sql\nCREATE PROCEDURE sp_GetSalesReport\n    @StartDate DATE,   -- \u6539\u70ba DATE \u578b\u5225\n    @EndDate   DATE\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    WITH ReturnSummary AS (\n        SELECT r.CustomerID, COUNT(*) AS ReturnCount\n        FROM OrderReturns r\n        WHERE r.ReturnDate >= @StartDate\n        GROUP BY r.CustomerID\n    )\n    SELECT\n        c.CustomerName,\n        SUM(od.Quantity * od.UnitPrice)  AS TotalSales,\n        COUNT(DISTINCT o.OrderID)        AS OrderCount,\n        ISNULL(rs.ReturnCount, 0)        AS ReturnCount\n    FROM Customers c\n    INNER JOIN Orders o\n        ON  c.CustomerID = o.CustomerID\n        AND o.OrderDate >= @StartDate\n        AND o.OrderDate <  DATEADD(DAY, 1, @EndDate)\n    INNER JOIN OrderDetails od ON o.OrderID = od.OrderID\n    LEFT JOIN ReturnSummary rs ON c.CustomerID = rs.CustomerID\n    GROUP BY c.CustomerID, c.CustomerName, rs.ReturnCount\n    ORDER BY TotalSales DESC;\nEND\n```\n\n---\n\n## \u4e94\u3001\u5404\u9805\u6539\u52d5\u5c0d\u7167\u8868\n\n| \u6539\u52d5\u9805\u76ee | \u539f\u5beb\u6cd5 | \u65b0\u5beb\u6cd5 |\n|---|---|---|\n| \u53c3\u6578\u578b\u5225 | `VARCHAR(20)` | `DATE` |\n| \u65e5\u671f\u6bd4\u8f03 | `CONVERT(VARCHAR, OrderDate, 111) >= @StartDate` | `OrderDate >= @StartDate` |\n| \u7d50\u675f\u65e5\u671f\u908a\u754c | `<= @EndDate` | `< DATEADD(DAY, 1, @EndDate)` |\n| \u9000\u8ca8\u7d71\u8a08 | Correlated Subquery | CTE + LEFT JOIN |\n\n**\u6838\u5fc3\u7d50\u8ad6\uff1a** Index \u52a0\u4e86\u6c92\u7528\uff0c\u6839\u672c\u539f\u56e0\u662f CONVERT \u51fd\u6578\u5305\u88dd\u8b93 SQL Server \u5fc5\u9808\u5168\u8868\u6383\u63cf\u3002\u79fb\u9664\u51fd\u6578\u5305\u88dd\u662f\u6700\u95dc\u9375\u7684\u5169\u500b\u4fee\u6b63\u4e4b\u4e00\u3002\n"}], "grading": {"expectations": [{"text": "Report identifies that CONVERT(VARCHAR, OrderDate, 111) wrapping the column in WHERE clause causes all indexes on OrderDate to be bypassed", "passed": true, "evidence": "Section \u554f\u984c 1 explains: 'SQL Server \u7121\u6cd5\u5229\u7528 Index \u7684\u6392\u5e8f\u7d50\u69cb\u505a\u7bc4\u570d\u641c\u5c0b\uff0c\u5fc5\u9808\u628a 50 \u842c\u7b46\u8cc7\u6599\u5168\u90e8\u6488\u51fa\u4f86'"}, {"text": "Report explicitly explains why the indexes the user added are not helping \u2014 because the CONVERT function prevents index seeks", "passed": true, "evidence": "States: '\u9019\u6b63\u662f\u4f60\u52a0\u4e86 Index \u537b\u6c92\u6709\u6539\u5584\u7684\u6839\u672c\u539f\u56e0'"}, {"text": "Report identifies the correlated subquery for ReturnCount as a performance issue that executes once per customer row", "passed": true, "evidence": "Section \u554f\u984c 2 identifies per-customer execution; estimates N customers \u00d7 full table scan"}, {"text": "Report provides correct date range syntax without CONVERT wrapping (direct comparison)", "passed": true, "evidence": "Rewritten SP uses direct date comparison with DATEADD for boundary handling"}, {"text": "Report provides a complete rewritten stored procedure", "passed": true, "evidence": "Provides complete rewritten SP with CTE + LEFT JOIN"}, {"text": "Report contains a severity summary table", "passed": false, "evidence": "Has prose problem list (\u4e00\u3001\u554f\u984c\u6458\u8981) and comparison table but no formal \u9ad8/\u4e2d/\u4f4e severity table at the start"}], "summary": {"passed": 5, "failed": 1, "total": 6, "pass_rate": 0.833}}}], "previous_feedback": {}, "previous_outputs": {}, "benchmark": {"metadata": {"skill_name": "mssql-health-check", "skill_path": "D:\\ClaudeFile\\my-agent\\000_Agent\\skills\\mssql-health-check", "executor_model": "<model-name>", "analyzer_model": "<model-name>", "timestamp": "2026-05-25T06:20:18Z", "evals_run": [1, 2, 3], "runs_per_configuration": 3}, "runs": [{"eval_id": 1, "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 7, "failed": 0, "total": 7, "time_seconds": 158.7, "tokens": 22803, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Report contains a severity summary table", "passed": true, "evidence": "Has severity table with high/medium/low levels covering 5 items"}, {"text": "Report identifies lock order conflict as deadlock cause", "passed": true, "evidence": "Describes Inventory-Sales-Orders lock order and Session A/B circular wait scenario"}, {"text": "Report identifies wide transaction scope", "passed": true, "evidence": "Lists Transaction spanning 3 UPDATEs as high severity item"}, {"text": "Report provides CREATE INDEX recommendations", "passed": true, "evidence": "Provides 3 CREATE INDEX statements including Filtered Index on Orders.Status"}, {"text": "Report provides actionable rewrite", "passed": true, "evidence": "Provides complete rewritten SP using OUTPUT clause and Table Variable"}, {"text": "Report states what info was provided vs missing", "passed": true, "evidence": "Header explicitly lists: SP code provided, DDL/Deadlock Graph/Execution Plan missing"}, {"text": "Report distinguishes confirmed vs speculative findings", "passed": true, "evidence": "Uses speculation labels for Index suggestions; notes Deadlock Graph needed to confirm"}], "notes": []}, {"eval_id": 2, "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 6, "failed": 0, "total": 6, "time_seconds": 191.7, "tokens": 23798, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Report identifies CURSOR row-by-row processing as primary performance bottleneck", "passed": true, "evidence": "First high-severity item: CURSOR processing 50k rows, 150k individual operations total"}, {"text": "Report identifies per-row BEGIN TRANSACTION / COMMIT as deadlock risk", "passed": true, "evidence": "Second high-severity item covers per-row Transaction creating 50k commits"}, {"text": "Report provides complete SET-BASED rewrite replacing CURSOR", "passed": true, "evidence": "Provides SET-BASED rewrite using UPDATE...OUTPUT INTO CostHistory pattern"}, {"text": "Report contains a severity summary table", "passed": true, "evidence": "Has severity table with 7 items across high/medium/low levels"}, {"text": "Report provides index recommendation for PurchaseOrderDetail", "passed": true, "evidence": "Provides CREATE NONCLUSTERED INDEX with ReceiveDate/Status and INCLUDE clause"}, {"text": "Report explains S Lock to X Lock deadlock mechanism", "passed": true, "evidence": "Shows S Lock read then X Lock upgrade deadlock pattern with Session A/B scenario"}], "notes": []}, {"eval_id": 3, "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 6, "failed": 0, "total": 6, "time_seconds": 187.8, "tokens": 23393, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Report identifies CONVERT wrapping date column disables index", "passed": true, "evidence": "Problem 1: SQL Server must scan every row after CONVERT; Index completely bypassed"}, {"text": "Report explains why added indexes are not helping", "passed": true, "evidence": "States directly: Index added is not enough; must also remove CONVERT from WHERE clause"}, {"text": "Report identifies correlated subquery executing once per customer row", "passed": true, "evidence": "Problem 2 identifies: correlated subquery runs once per Customer in result set"}, {"text": "Report provides correct date range syntax without CONVERT", "passed": true, "evidence": "Rewritten SP uses OrderDate >= @StartDate AND OrderDate < DATEADD(DAY, 1, @EndDate)"}, {"text": "Report provides complete rewritten stored procedure", "passed": true, "evidence": "Provides complete CREATE PROCEDURE with CTE ReturnSummary and LEFT JOIN"}, {"text": "Report contains a severity summary table", "passed": true, "evidence": "Has severity table with high/medium levels at the top of report"}], "notes": []}, {"eval_id": 1, "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 0.714, "passed": 5, "failed": 2, "total": 7, "time_seconds": 112.4, "tokens": 18463, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Report contains a severity summary table", "passed": true, "evidence": "Has priority table with P0/P1/P2 levels at end of report"}, {"text": "Report identifies lock order conflict as deadlock cause", "passed": true, "evidence": "Shows Session A/B circular wait diagram with T1-T4 timeline"}, {"text": "Report identifies wide transaction scope", "passed": true, "evidence": "States lock hold time is too long in performance section"}, {"text": "Report provides CREATE INDEX recommendations", "passed": true, "evidence": "Provides 3 CREATE INDEX statements for Orders, Inventory, and Sales"}, {"text": "Report provides actionable rewrite", "passed": true, "evidence": "Provides complete rewritten SP using Table Variable with UPDLOCK hints and bug fix"}, {"text": "Report states what info was provided vs missing", "passed": false, "evidence": "No section indicating what information was provided vs missing"}, {"text": "Report distinguishes confirmed vs speculative findings", "passed": false, "evidence": "All findings stated with equal confidence; no speculation labels used"}], "notes": []}, {"eval_id": 2, "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 6, "failed": 0, "total": 6, "time_seconds": 248.0, "tokens": 26487, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Report identifies CURSOR row-by-row processing as primary performance bottleneck", "passed": true, "evidence": "First item rated extremely high severity; section explains row-by-row as slow-by-slow"}, {"text": "Report identifies per-row BEGIN TRANSACTION / COMMIT as deadlock risk", "passed": true, "evidence": "Section on Micro-Transaction anti-pattern explains 50k log flushes; mentions WRITELOG wait type"}, {"text": "Report provides complete SET-BASED rewrite replacing CURSOR", "passed": true, "evidence": "Plan A provides complete SET-BASED rewrite; Plan B provides batch processing alternative"}, {"text": "Report contains a severity summary table", "passed": true, "evidence": "Has problem summary table with #/problem/category/severity columns at the top"}, {"text": "Report provides index recommendation for PurchaseOrderDetail", "passed": true, "evidence": "Provides CREATE INDEX with Status/ReceiveDate and INCLUDE clause"}, {"text": "Report explains S Lock to X Lock deadlock mechanism", "passed": true, "evidence": "Section shows T1/T2 deadlock scenario with S Lock to X Lock upgrade pattern"}], "notes": []}, {"eval_id": 3, "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 0.833, "passed": 5, "failed": 1, "total": 6, "time_seconds": 120.5, "tokens": 17959, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Report identifies CONVERT wrapping date column disables index", "passed": true, "evidence": "Problem 1 explains: SQL Server cannot use Index range scan; must scan all 500k rows"}, {"text": "Report explains why added indexes are not helping", "passed": true, "evidence": "States: This is the root cause of why added indexes did not help"}, {"text": "Report identifies correlated subquery executing once per customer row", "passed": true, "evidence": "Problem 2 identifies per-customer execution; estimates N customers x full table scan"}, {"text": "Report provides correct date range syntax without CONVERT", "passed": true, "evidence": "Rewritten SP uses direct date comparison with DATEADD for boundary handling"}, {"text": "Report provides complete rewritten stored procedure", "passed": true, "evidence": "Provides complete rewritten SP with CTE + LEFT JOIN"}, {"text": "Report contains a severity summary table", "passed": false, "evidence": "Has prose problem list and comparison table but no formal high/medium/low severity table at start"}], "notes": []}], "run_summary": {"with_skill": {"pass_rate": {"mean": 1.0, "stddev": 0.0, "min": 1.0, "max": 1.0}, "time_seconds": {"mean": 179.4, "stddev": 18.0325, "min": 158.7, "max": 191.7}, "tokens": {"mean": 23331.3333, "stddev": 500.3582, "min": 22803, "max": 23798}}, "without_skill": {"pass_rate": {"mean": 0.849, "stddev": 0.1437, "min": 0.714, "max": 1.0}, "time_seconds": {"mean": 160.3, "stddev": 76.0583, "min": 112.4, "max": 248.0}, "tokens": {"mean": 20969.6667, "stddev": 4784.7915, "min": 17959, "max": 26487}}, "delta": {"pass_rate": "+0.15", "time_seconds": "+19.1", "tokens": "+2362"}}, "notes": []}};
+
+    // ---- State ----
+    let feedbackMap = {};  // run_id -> feedback text
+    let currentIndex = 0;
+    let visitedRuns = new Set();
+
+    // ---- Init ----
+    async function init() {
+      // Load saved feedback from server — but only if this isn't a fresh
+      // iteration (indicated by previous_feedback being present). When
+      // previous feedback exists, the feedback.json on disk is stale from
+      // the prior iteration and should not pre-fill the textareas.
+      const hasPrevious = Object.keys(EMBEDDED_DATA.previous_feedback || {}).length > 0
+        || Object.keys(EMBEDDED_DATA.previous_outputs || {}).length > 0;
+      if (!hasPrevious) {
+        try {
+          const resp = await fetch("/api/feedback");
+          const data = await resp.json();
+          if (data.reviews) {
+            for (const r of data.reviews) feedbackMap[r.run_id] = r.feedback;
+          }
+        } catch { /* first run, no feedback yet */ }
+      }
+
+      document.getElementById("skill-name").textContent = EMBEDDED_DATA.skill_name;
+      showRun(0);
+
+      // Wire up feedback auto-save
+      const textarea = document.getElementById("feedback");
+      let saveTimeout = null;
+      textarea.addEventListener("input", () => {
+        clearTimeout(saveTimeout);
+        document.getElementById("feedback-status").textContent = "";
+        saveTimeout = setTimeout(() => saveCurrentFeedback(), 800);
+      });
+    }
+
+    // ---- Navigation ----
+    function navigate(delta) {
+      const newIndex = currentIndex + delta;
+      if (newIndex >= 0 && newIndex < EMBEDDED_DATA.runs.length) {
+        saveCurrentFeedback();
+        showRun(newIndex);
+      }
+    }
+
+    function updateNavButtons() {
+      document.getElementById("prev-btn").disabled = currentIndex === 0;
+      document.getElementById("next-btn").disabled =
+        currentIndex === EMBEDDED_DATA.runs.length - 1;
+    }
+
+    // ---- Show a run ----
+    function showRun(index) {
+      currentIndex = index;
+      const run = EMBEDDED_DATA.runs[index];
+
+      // Progress
+      document.getElementById("progress").textContent =
+        `${index + 1} of ${EMBEDDED_DATA.runs.length}`;
+
+      // Prompt
+      document.getElementById("prompt-text").textContent = run.prompt;
+
+      // Config badge
+      const badge = document.getElementById("config-badge");
+      const configMatch = run.id.match(/(with_skill|without_skill|new_skill|old_skill)/);
+      if (configMatch) {
+        const config = configMatch[1];
+        const isBaseline = config === "without_skill" || config === "old_skill";
+        badge.textContent = config.replace(/_/g, " ");
+        badge.className = "config-badge " + (isBaseline ? "config-baseline" : "config-primary");
+        badge.style.display = "inline-block";
+      } else {
+        badge.style.display = "none";
+      }
+
+      // Outputs
+      renderOutputs(run);
+
+      // Previous outputs
+      renderPrevOutputs(run);
+
+      // Grades
+      renderGrades(run);
+
+      // Previous feedback
+      const prevFb = (EMBEDDED_DATA.previous_feedback || {})[run.id];
+      const prevEl = document.getElementById("prev-feedback");
+      if (prevFb) {
+        document.getElementById("prev-feedback-text").textContent = prevFb;
+        prevEl.style.display = "block";
+      } else {
+        prevEl.style.display = "none";
+      }
+
+      // Feedback
+      document.getElementById("feedback").value = feedbackMap[run.id] || "";
+      document.getElementById("feedback-status").textContent = "";
+
+      updateNavButtons();
+
+      // Track visited runs and promote done button when all visited
+      visitedRuns.add(index);
+      const doneBtn = document.getElementById("done-btn");
+      if (visitedRuns.size >= EMBEDDED_DATA.runs.length) {
+        doneBtn.classList.add("ready");
+      }
+
+      // Scroll main content to top
+      document.querySelector(".main").scrollTop = 0;
+    }
+
+    // ---- Render outputs ----
+    function renderOutputs(run) {
+      const container = document.getElementById("outputs-body");
+      container.innerHTML = "";
+
+      const outputs = run.outputs || [];
+      if (outputs.length === 0) {
+        container.innerHTML = '<div class="empty-state">No output files</div>';
+        return;
+      }
+
+      for (const file of outputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        // Always show file header with download link
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const content = document.createElement("div");
+        content.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          content.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          content.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          content.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(content, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          content.appendChild(a);
+        } else if (file.type === "error") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          pre.style.color = "var(--red)";
+          content.appendChild(pre);
+        }
+
+        fileDiv.appendChild(content);
+        container.appendChild(fileDiv);
+      }
+    }
+
+    // ---- XLSX rendering via SheetJS ----
+    function renderXlsx(container, b64Data) {
+      try {
+        const raw = Uint8Array.from(atob(b64Data), c => c.charCodeAt(0));
+        const wb = XLSX.read(raw, { type: "array" });
+
+        for (let i = 0; i < wb.SheetNames.length; i++) {
+          const sheetName = wb.SheetNames[i];
+          const ws = wb.Sheets[sheetName];
+
+          if (wb.SheetNames.length > 1) {
+            const sheetLabel = document.createElement("div");
+            sheetLabel.style.cssText =
+              "font-weight:600; font-size:0.8rem; color:#b0aea5; margin-top:0.5rem; margin-bottom:0.25rem;";
+            sheetLabel.textContent = "Sheet: " + sheetName;
+            container.appendChild(sheetLabel);
+          }
+
+          const htmlStr = XLSX.utils.sheet_to_html(ws, { editable: false });
+          const wrapper = document.createElement("div");
+          wrapper.innerHTML = htmlStr;
+          container.appendChild(wrapper);
+        }
+      } catch (err) {
+        container.textContent = "Error rendering spreadsheet: " + err.message;
+      }
+    }
+
+    // ---- Grades ----
+    function renderGrades(run) {
+      const section = document.getElementById("grades-section");
+      const content = document.getElementById("grades-content");
+
+      if (!run.grading) {
+        section.style.display = "none";
+        return;
+      }
+
+      const grading = run.grading;
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("grades-arrow").classList.remove("open");
+
+      const summary = grading.summary || {};
+      const expectations = grading.expectations || [];
+
+      let html = '<div style="padding: 1rem;">';
+
+      // Summary line
+      const passRate = summary.pass_rate != null
+        ? Math.round(summary.pass_rate * 100) + "%"
+        : "?";
+      const badgeClass = summary.pass_rate >= 0.8 ? "grade-pass" : summary.pass_rate >= 0.5 ? "" : "grade-fail";
+      html += '<div class="grades-summary">';
+      html += '<span class="grade-badge ' + badgeClass + '">' + passRate + '</span>';
+      html += '<span>' + (summary.passed || 0) + ' passed, ' + (summary.failed || 0) + ' failed of ' + (summary.total || 0) + '</span>';
+      html += '</div>';
+
+      // Assertions list
+      html += '<ul class="assertion-list">';
+      for (const exp of expectations) {
+        const statusClass = exp.passed ? "pass" : "fail";
+        const statusIcon = exp.passed ? "\u2713" : "\u2717";
+        html += '<li class="assertion-item">';
+        html += '<span class="assertion-status ' + statusClass + '">' + statusIcon + '</span>';
+        html += '<span>' + escapeHtml(exp.text) + '</span>';
+        if (exp.evidence) {
+          html += '<div class="assertion-evidence">' + escapeHtml(exp.evidence) + '</div>';
+        }
+        html += '</li>';
+      }
+      html += '</ul>';
+
+      html += '</div>';
+      content.innerHTML = html;
+    }
+
+    function toggleGrades() {
+      const content = document.getElementById("grades-content");
+      const arrow = document.getElementById("grades-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Previous outputs (collapsible) ----
+    function renderPrevOutputs(run) {
+      const section = document.getElementById("prev-outputs-section");
+      const content = document.getElementById("prev-outputs-content");
+      const prevOutputs = (EMBEDDED_DATA.previous_outputs || {})[run.id];
+
+      if (!prevOutputs || prevOutputs.length === 0) {
+        section.style.display = "none";
+        return;
+      }
+
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("prev-outputs-arrow").classList.remove("open");
+
+      // Render the files into the content area
+      content.innerHTML = "";
+      const wrapper = document.createElement("div");
+      wrapper.style.padding = "1rem";
+
+      for (const file of prevOutputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const fc = document.createElement("div");
+        fc.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          fc.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          fc.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          fc.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(fc, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          fc.appendChild(a);
+        }
+
+        fileDiv.appendChild(fc);
+        wrapper.appendChild(fileDiv);
+      }
+
+      content.appendChild(wrapper);
+    }
+
+    function togglePrevOutputs() {
+      const content = document.getElementById("prev-outputs-content");
+      const arrow = document.getElementById("prev-outputs-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Feedback (saved to server -> feedback.json) ----
+    function saveCurrentFeedback() {
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // Build reviews array from map
+      const reviews = [];
+      for (const [run_id, feedback] of Object.entries(feedbackMap)) {
+        if (feedback.trim()) {
+          reviews.push({ run_id, feedback, timestamp: new Date().toISOString() });
+        }
+      }
+
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reviews, status: "in_progress" }),
+      }).then(() => {
+        document.getElementById("feedback-status").textContent = "Saved";
+      }).catch(() => {
+        // Static mode or server unavailable — no-op on auto-save,
+        // feedback will be downloaded on final submit
+        document.getElementById("feedback-status").textContent = "Will download on submit";
+      });
+    }
+
+    // ---- Done ----
+    function showDoneDialog() {
+      // Save current textarea to feedbackMap (but don't POST yet)
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // POST once with status: complete — include ALL runs so the model
+      // can distinguish "no feedback" (looks good) from "not reviewed"
+      const reviews = [];
+      const ts = new Date().toISOString();
+      for (const r of EMBEDDED_DATA.runs) {
+        reviews.push({ run_id: r.id, feedback: feedbackMap[r.id] || "", timestamp: ts });
+      }
+      const payload = JSON.stringify({ reviews, status: "complete" }, null, 2);
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+      }).then(() => {
+        document.getElementById("done-overlay").classList.add("visible");
+      }).catch(() => {
+        // Server not available (static mode) — download as file
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "feedback.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        document.getElementById("done-overlay").classList.add("visible");
+      });
+    }
+
+    function closeDoneDialog() {
+      // Reset status back to in_progress
+      saveCurrentFeedback();
+      document.getElementById("done-overlay").classList.remove("visible");
+    }
+
+    // ---- Toast ----
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("visible");
+      setTimeout(() => toast.classList.remove("visible"), 2000);
+    }
+
+    // ---- Keyboard nav ----
+    document.addEventListener("keydown", (e) => {
+      // Don't capture when typing in textarea
+      if (e.target.tagName === "TEXTAREA") return;
+
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        navigate(-1);
+      } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        navigate(1);
+      }
+    });
+
+    // ---- Util ----
+    function getDownloadUri(file) {
+      if (file.data_uri) return file.data_uri;
+      if (file.data_b64) return "data:application/octet-stream;base64," + file.data_b64;
+      if (file.type === "text") return "data:text/plain;charset=utf-8," + encodeURIComponent(file.content);
+      return "#";
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ---- View switching ----
+    function switchView(view) {
+      document.querySelectorAll(".view-tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      document.querySelector(`[onclick="switchView('${view}')"]`).classList.add("active");
+      document.getElementById("panel-" + view).classList.add("active");
+    }
+
+    // ---- Benchmark rendering ----
+    function renderBenchmark() {
+      const data = EMBEDDED_DATA.benchmark;
+      if (!data) return;
+
+      // Show the tabs
+      document.getElementById("view-tabs").style.display = "flex";
+
+      const container = document.getElementById("benchmark-content");
+      const summary = data.run_summary || {};
+      const metadata = data.metadata || {};
+      const notes = data.notes || [];
+
+      let html = "";
+
+      // Header
+      html += "<h2 style='font-family: Poppins, sans-serif; margin-bottom: 0.5rem;'>Benchmark Results</h2>";
+      html += "<p style='color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.25rem;'>";
+      if (metadata.skill_name) html += "<strong>" + escapeHtml(metadata.skill_name) + "</strong> &mdash; ";
+      if (metadata.timestamp) html += metadata.timestamp + " &mdash; ";
+      if (metadata.evals_run) html += "Evals: " + metadata.evals_run.join(", ") + " &mdash; ";
+      html += (metadata.runs_per_configuration || "?") + " runs per configuration";
+      html += "</p>";
+
+      // Summary table
+      html += '<table class="benchmark-table">';
+
+      function fmtStat(stat, pct) {
+        if (!stat) return "—";
+        const suffix = pct ? "%" : "";
+        const m = pct ? (stat.mean * 100).toFixed(0) : stat.mean.toFixed(1);
+        const s = pct ? (stat.stddev * 100).toFixed(0) : stat.stddev.toFixed(1);
+        return m + suffix + " ± " + s + suffix;
+      }
+
+      function deltaClass(val) {
+        if (!val) return "";
+        const n = parseFloat(val);
+        if (n > 0) return "benchmark-delta-positive";
+        if (n < 0) return "benchmark-delta-negative";
+        return "";
+      }
+
+      // Discover config names dynamically (everything except "delta")
+      const configs = Object.keys(summary).filter(k => k !== "delta");
+      const configA = configs[0] || "config_a";
+      const configB = configs[1] || "config_b";
+      const labelA = configA.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const labelB = configB.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const a = summary[configA] || {};
+      const b = summary[configB] || {};
+      const delta = summary.delta || {};
+
+      html += "<thead><tr><th>Metric</th><th>" + escapeHtml(labelA) + "</th><th>" + escapeHtml(labelB) + "</th><th>Delta</th></tr></thead>";
+      html += "<tbody>";
+
+      html += "<tr><td><strong>Pass Rate</strong></td>";
+      html += "<td>" + fmtStat(a.pass_rate, true) + "</td>";
+      html += "<td>" + fmtStat(b.pass_rate, true) + "</td>";
+      html += '<td class="' + deltaClass(delta.pass_rate) + '">' + (delta.pass_rate || "—") + "</td></tr>";
+
+      // Time (only show row if data exists)
+      if (a.time_seconds || b.time_seconds) {
+        html += "<tr><td><strong>Time (s)</strong></td>";
+        html += "<td>" + fmtStat(a.time_seconds, false) + "</td>";
+        html += "<td>" + fmtStat(b.time_seconds, false) + "</td>";
+        html += '<td class="' + deltaClass(delta.time_seconds) + '">' + (delta.time_seconds ? delta.time_seconds + "s" : "—") + "</td></tr>";
+      }
+
+      // Tokens (only show row if data exists)
+      if (a.tokens || b.tokens) {
+        html += "<tr><td><strong>Tokens</strong></td>";
+        html += "<td>" + fmtStat(a.tokens, false) + "</td>";
+        html += "<td>" + fmtStat(b.tokens, false) + "</td>";
+        html += '<td class="' + deltaClass(delta.tokens) + '">' + (delta.tokens || "—") + "</td></tr>";
+      }
+
+      html += "</tbody></table>";
+
+      // Per-eval breakdown (if runs data available)
+      const runs = data.runs || [];
+      if (runs.length > 0) {
+        const evalIds = [...new Set(runs.map(r => r.eval_id))].sort((a, b) => a - b);
+
+        html += "<h3 style='font-family: Poppins, sans-serif; margin-bottom: 0.75rem;'>Per-Eval Breakdown</h3>";
+
+        const hasTime = runs.some(r => r.result && r.result.time_seconds != null);
+        const hasErrors = runs.some(r => r.result && r.result.errors > 0);
+
+        for (const evalId of evalIds) {
+          const evalRuns = runs.filter(r => r.eval_id === evalId);
+          const evalName = evalRuns[0] && evalRuns[0].eval_name ? evalRuns[0].eval_name : "Eval " + evalId;
+
+          html += "<h4 style='font-family: Poppins, sans-serif; margin: 1rem 0 0.5rem; color: var(--text);'>" + escapeHtml(evalName) + "</h4>";
+          html += '<table class="benchmark-table">';
+          html += "<thead><tr><th>Config</th><th>Run</th><th>Pass Rate</th>";
+          if (hasTime) html += "<th>Time (s)</th>";
+          if (hasErrors) html += "<th>Crashes During Execution</th>";
+          html += "</tr></thead>";
+          html += "<tbody>";
+
+          // Group by config and render with average rows
+          const configGroups = [...new Set(evalRuns.map(r => r.configuration))];
+          for (let ci = 0; ci < configGroups.length; ci++) {
+            const config = configGroups[ci];
+            const configRuns = evalRuns.filter(r => r.configuration === config);
+            if (configRuns.length === 0) continue;
+
+            const rowClass = ci === 0 ? "benchmark-row-with" : "benchmark-row-without";
+            const configLabel = config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+
+            for (const run of configRuns) {
+              const r = run.result || {};
+              const prClass = r.pass_rate >= 0.8 ? "benchmark-delta-positive" : r.pass_rate < 0.5 ? "benchmark-delta-negative" : "";
+              html += '<tr class="' + rowClass + '">';
+              html += "<td>" + configLabel + "</td>";
+              html += "<td>" + run.run_number + "</td>";
+              html += '<td class="' + prClass + '">' + ((r.pass_rate || 0) * 100).toFixed(0) + "% (" + (r.passed || 0) + "/" + (r.total || 0) + ")</td>";
+              if (hasTime) html += "<td>" + (r.time_seconds != null ? r.time_seconds.toFixed(1) : "—") + "</td>";
+              if (hasErrors) html += "<td>" + (r.errors || 0) + "</td>";
+              html += "</tr>";
+            }
+
+            // Average row
+            const rates = configRuns.map(r => (r.result || {}).pass_rate || 0);
+            const avgRate = rates.reduce((a, b) => a + b, 0) / rates.length;
+            const avgPrClass = avgRate >= 0.8 ? "benchmark-delta-positive" : avgRate < 0.5 ? "benchmark-delta-negative" : "";
+            html += '<tr class="benchmark-row-avg ' + rowClass + '">';
+            html += "<td>" + configLabel + "</td>";
+            html += "<td>Avg</td>";
+            html += '<td class="' + avgPrClass + '">' + (avgRate * 100).toFixed(0) + "%</td>";
+            if (hasTime) {
+              const times = configRuns.map(r => (r.result || {}).time_seconds).filter(t => t != null);
+              html += "<td>" + (times.length ? (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1) : "—") + "</td>";
+            }
+            if (hasErrors) html += "<td></td>";
+            html += "</tr>";
+          }
+          html += "</tbody></table>";
+
+          // Per-assertion detail for this eval
+          const runsWithExpectations = {};
+          for (const config of configGroups) {
+            runsWithExpectations[config] = evalRuns.filter(r => r.configuration === config && r.expectations && r.expectations.length > 0);
+          }
+          const hasAnyExpectations = Object.values(runsWithExpectations).some(runs => runs.length > 0);
+          if (hasAnyExpectations) {
+            // Collect all unique assertion texts across all configs
+            const allAssertions = [];
+            const seen = new Set();
+            for (const config of configGroups) {
+              for (const run of runsWithExpectations[config]) {
+                for (const exp of (run.expectations || [])) {
+                  if (!seen.has(exp.text)) {
+                    seen.add(exp.text);
+                    allAssertions.push(exp.text);
+                  }
+                }
+              }
+            }
+
+            html += '<table class="benchmark-table" style="margin-top: 0.5rem;">';
+            html += "<thead><tr><th>Assertion</th>";
+            for (const config of configGroups) {
+              const label = config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+              html += "<th>" + escapeHtml(label) + "</th>";
+            }
+            html += "</tr></thead><tbody>";
+
+            for (const assertionText of allAssertions) {
+              html += "<tr><td>" + escapeHtml(assertionText) + "</td>";
+
+              for (const config of configGroups) {
+                html += "<td>";
+                for (const run of runsWithExpectations[config]) {
+                  const exp = (run.expectations || []).find(e => e.text === assertionText);
+                  if (exp) {
+                    const cls = exp.passed ? "benchmark-delta-positive" : "benchmark-delta-negative";
+                    const icon = exp.passed ? "\u2713" : "\u2717";
+                    html += '<span class="' + cls + '" title="Run ' + run.run_number + ': ' + escapeHtml(exp.evidence || "") + '">' + icon + "</span> ";
+                  } else {
+                    html += "— ";
+                  }
+                }
+                html += "</td>";
+              }
+              html += "</tr>";
+            }
+            html += "</tbody></table>";
+          }
+        }
+      }
+
+      // Notes
+      if (notes.length > 0) {
+        html += '<div class="benchmark-notes">';
+        html += "<h3>Analysis Notes</h3>";
+        html += "<ul>";
+        for (const note of notes) {
+          html += "<li>" + escapeHtml(note) + "</li>";
+        }
+        html += "</ul></div>";
+      }
+
+      container.innerHTML = html;
+    }
+
+    // ---- Start ----
+    init();
+    renderBenchmark();
+  </script>
+</body>
+</html>

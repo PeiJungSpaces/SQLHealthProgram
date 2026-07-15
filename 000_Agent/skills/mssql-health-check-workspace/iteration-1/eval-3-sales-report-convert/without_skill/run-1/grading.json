@@ -1,0 +1,11 @@
+{
+  "expectations": [
+    {"text": "Report identifies CONVERT wrapping date column disables index", "passed": true, "evidence": "Problem 1 explains: SQL Server cannot use Index range scan; must scan all 500k rows"},
+    {"text": "Report explains why added indexes are not helping", "passed": true, "evidence": "States: This is the root cause of why added indexes did not help"},
+    {"text": "Report identifies correlated subquery executing once per customer row", "passed": true, "evidence": "Problem 2 identifies per-customer execution; estimates N customers x full table scan"},
+    {"text": "Report provides correct date range syntax without CONVERT", "passed": true, "evidence": "Rewritten SP uses direct date comparison with DATEADD for boundary handling"},
+    {"text": "Report provides complete rewritten stored procedure", "passed": true, "evidence": "Provides complete rewritten SP with CTE + LEFT JOIN"},
+    {"text": "Report contains a severity summary table", "passed": false, "evidence": "Has prose problem list and comparison table but no formal high/medium/low severity table at start"}
+  ],
+  "summary": {"passed": 5, "failed": 1, "total": 6, "pass_rate": 0.833}
+}
